@@ -1,0 +1,82 @@
+{
+  "index": null,
+  "start_offset": 0,
+  "end_offset": 224,
+  "version": 2,
+  "segwit": false,
+  "marker_hex": "",
+  "flag_hex": "",
+  "input_count": 1,
+  "inputs": [
+    {
+      "index": 0,
+      "start_offset": 5,
+      "end_offset": 151,
+      "previous_txid": "643ba4b55dd60cb6e3755bf37b2ddbee6cfbdad41a07ef97e97e7ba8328ccf2e",
+      "previous_vout": 0,
+      "script_sig_length": 106,
+      "script_sig_hex": "47304402201e33bb7e48d926fdb3737346a48884255f0471d1238cf882c5aa6fc44c6914be02204f866f0482b7c765fa863d1ad78b170d31c07f505c236bfb63e6184c92c540e4012102ada95393a40d9f6fddda8dcd7d08091a284e1b75ccc92a77edd807777a101329",
+      "script_sig_asm": "304402201e33bb7e48d926fdb3737346a48884255f0471d1238cf882c5aa6fc44c6914be02204f866f0482b7c765fa863d1ad78b170d31c07f505c236bfb63e6184c92c540e401 02ada95393a40d9f6fddda8dcd7d08091a284e1b75ccc92a77edd807777a101329",
+      "sequence": 4294967295,
+      "witness": []
+    }
+  ],
+  "output_count": 2,
+  "outputs": [
+    {
+      "index": 0,
+      "start_offset": 153,
+      "end_offset": 186,
+      "value_satoshis": 100000,
+      "value_btc": "0.00100000",
+      "script_pubkey_length": 25,
+      "script_pubkey_hex": "76a9144b9552bc79a9de7d9ba773f140c6a8bef768ac5a88ac",
+      "script_pubkey_asm": "OP_DUP OP_HASH160 4b9552bc79a9de7d9ba773f140c6a8bef768ac5a OP_EQUALVERIFY OP_CHECKSIG",
+      "script_type": "pubkeyhash",
+      "address": "mnQbrbf1NYBfDXUTrRC29TrT7cVBTcEe7i",
+      "payload_hex": "4b9552bc79a9de7d9ba773f140c6a8bef768ac5a"
+    },
+    {
+      "index": 1,
+      "start_offset": 187,
+      "end_offset": 220,
+      "value_satoshis": 188116,
+      "value_btc": "0.00188116",
+      "script_pubkey_length": 25,
+      "script_pubkey_hex": "76a9146cd49ffb7cdf45196d68b6ad4b9f44c41e869e4e88ac",
+      "script_pubkey_asm": "OP_DUP OP_HASH160 6cd49ffb7cdf45196d68b6ad4b9f44c41e869e4e OP_EQUALVERIFY OP_CHECKSIG",
+      "script_type": "pubkeyhash",
+      "address": "mqSPzDBnNAJKpPU8FeXjvHJ4GpJzqDK54F",
+      "payload_hex": "6cd49ffb7cdf45196d68b6ad4b9f44c41e869e4e"
+    }
+  ],
+  "locktime": 0,
+  "txid": "33bbe13a4927cc363a31294c6ad466e6393e24bd1ef284b67513ba95fdad09ae",
+  "wtxid": "33bbe13a4927cc363a31294c6ad466e6393e24bd1ef284b67513ba95fdad09ae",
+  "size": 225,
+  "base_size": 225,
+  "witness_size": 0,
+  "weight": 900,
+  "vsize": 225,
+  "is_coinbase": false,
+  "coinbase_height": null,
+  "total_output_satoshis": 288116,
+  "verification": {
+    "all_bytes_consumed": true,
+    "consumed_bytes": 225,
+    "total_bytes": 225,
+    "computed_txid": "33bbe13a4927cc363a31294c6ad466e6393e24bd1ef284b67513ba95fdad09ae",
+    "computed_wtxid": "33bbe13a4927cc363a31294c6ad466e6393e24bd1ef284b67513ba95fdad09ae",
+    "expected_txid": "33bbe13a4927cc363a31294c6ad466e6393e24bd1ef284b67513ba95fdad09ae",
+    "txid_matches_expected": true,
+    "input_count": 1,
+    "output_count": 2,
+    "size_equals_raw_length": true,
+    "non_segwit_txid_equals_wtxid": true,
+    "input_total_satoshis": 289116,
+    "output_total_satoshis": 288116,
+    "calculated_fee_satoshis": 1000,
+    "bitcoin_core_fee_satoshis": 1000,
+    "fee_matches_bitcoin_core": true
+  }
+}

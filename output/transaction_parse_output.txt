@@ -1,0 +1,22 @@
+========== Transaction Parser ==========
+Raw bytes              : 225
+Consumed bytes         : 225
+TXID                    : 33bbe13a4927cc363a31294c6ad466e6393e24bd1ef284b67513ba95fdad09ae
+WTXID                   : 33bbe13a4927cc363a31294c6ad466e6393e24bd1ef284b67513ba95fdad09ae
+Version                 : 2
+SegWit                  : False
+Inputs                  : 1
+Outputs                 : 2
+Size / vsize / weight   : 225 / 225 / 900
+[PASS] Parsed all transaction bytes
+[PASS] Computed TXID matches expected TXID
+[PASS] Decoded size matches raw length
+[PASS] TXID/WTXID relationship is correct
+Input total             : 289116 sat
+Output total            : 288116 sat
+Calculated fee          : 1000 sat
+Bitcoin Core fee        : 1000 sat
+[PASS] Input total - output total equals Bitcoin Core fee
+Output #0: 100000 sat, pubkeyhash, mnQbrbf1NYBfDXUTrRC29TrT7cVBTcEe7i
+Output #1: 188116 sat, pubkeyhash, mqSPzDBnNAJKpPU8FeXjvHJ4GpJzqDK54F
+========================================

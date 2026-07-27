@@ -1,0 +1,17 @@
+﻿Inputs JSON:
+[{"txid":"643ba4b55dd60cb6e3755bf37b2ddbee6cfbdad41a07ef97e97e7ba8328ccf2e","vout":0}]
+
+Inputs escaped for PowerShell 5.1:
+[{\"txid\":\"643ba4b55dd60cb6e3755bf37b2ddbee6cfbdad41a07ef97e97e7ba8328ccf2e\",\"vout\":0}]
+
+Outputs JSON:
+{"mnQbrbf1NYBfDXUTrRC29TrT7cVBTcEe7i":0.001,"mqSPzDBnNAJKpPU8FeXjvHJ4GpJzqDK54F":0.00188116}
+
+Outputs escaped for PowerShell 5.1:
+{\"mnQbrbf1NYBfDXUTrRC29TrT7cVBTcEe7i\":0.001,\"mqSPzDBnNAJKpPU8FeXjvHJ4GpJzqDK54F\":0.00188116}
+
+LockTime:
+0
+
+Replaceable:
+false

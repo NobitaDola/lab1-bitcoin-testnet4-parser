@@ -1,0 +1,171 @@
+BITCOIN TRANSACTION BYTE-LEVEL PARSE
+========================================================================
+TXID: 33bbe13a4927cc363a31294c6ad466e6393e24bd1ef284b67513ba95fdad09ae
+WTXID: 33bbe13a4927cc363a31294c6ad466e6393e24bd1ef284b67513ba95fdad09ae
+Version: 2
+SegWit: False
+Inputs: 1
+Outputs: 2
+Locktime: 0
+Size: 225 bytes
+Base size: 225 bytes
+Witness size: 0 bytes
+Weight: 900
+Virtual size: 225 vB
+
+FIELDS
+------------------------------------------------------------------------
+[000000-000003] [0x000000-0x000003] transaction.version
+  raw: 02000000
+  value: 2
+  endian/encoding: little
+  explanation: Transaction format version.
+
+[000004-000004] [0x000004-0x000004] transaction.input_count.prefix
+  raw: 01
+  value: 0x01
+  endian/encoding: raw
+  explanation: Number of transaction inputs.
+
+[000004-000004] [0x000004-0x000004] transaction.input_count
+  raw: 01
+  value: 1
+  endian/encoding: CompactSize
+  explanation: Number of transaction inputs.
+
+[000005-000036] [0x000005-0x000024] transaction.vin[0].previous_txid_internal
+  raw: 2ecf8c32a87b7ee997ef071ad4dafb6ceedb2d7bf35b75e3b60cd65db5a43b64
+  value: 
+  endian/encoding: raw
+  explanation: Previous transaction hash in internal byte order.
+
+[000005-000036] [0x000005-0x000024] transaction.vin[0].previous_txid
+  raw: 2ecf8c32a87b7ee997ef071ad4dafb6ceedb2d7bf35b75e3b60cd65db5a43b64
+  value: 643ba4b55dd60cb6e3755bf37b2ddbee6cfbdad41a07ef97e97e7ba8328ccf2e
+  endian/encoding: display = reverse(raw)
+  explanation: Human-readable previous transaction ID.
+
+[000037-000040] [0x000025-0x000028] transaction.vin[0].previous_vout
+  raw: 00000000
+  value: 0
+  endian/encoding: little
+  explanation: Index of previous output.
+
+[000041-000041] [0x000029-0x000029] transaction.vin[0].script_sig_length.prefix
+  raw: 6a
+  value: 0x6a
+  endian/encoding: raw
+  explanation: Length of unlocking script.
+
+[000041-000041] [0x000029-0x000029] transaction.vin[0].script_sig_length
+  raw: 6a
+  value: 106
+  endian/encoding: CompactSize
+  explanation: Length of unlocking script.
+
+[000042-000147] [0x00002a-0x000093] transaction.vin[0].script_sig
+  raw: 47304402201e33bb7e48d926fdb3737346a48884255f0471d1238cf882c5aa6fc44c6914be02204f866f0482b7c765fa863d1ad78b170d31c07f505c236bfb63e6184c92c540e4012102ada95393a40d9f6fddda8dcd7d08091a284e1b75ccc92a77edd807777a101329
+  value: 
+  endian/encoding: raw
+  explanation: Unlocking script (scriptSig).
+
+[000148-000151] [0x000094-0x000097] transaction.vin[0].sequence
+  raw: ffffffff
+  value: 4294967295
+  endian/encoding: little
+  explanation: Sequence number.
+
+[000152-000152] [0x000098-0x000098] transaction.output_count.prefix
+  raw: 02
+  value: 0x02
+  endian/encoding: raw
+  explanation: Number of transaction outputs.
+
+[000152-000152] [0x000098-0x000098] transaction.output_count
+  raw: 02
+  value: 2
+  endian/encoding: CompactSize
+  explanation: Number of transaction outputs.
+
+[000153-000160] [0x000099-0x0000a0] transaction.vout[0].value_satoshis
+  raw: a086010000000000
+  value: 100000
+  endian/encoding: little
+  explanation: Output amount in satoshis.
+
+[000161-000161] [0x0000a1-0x0000a1] transaction.vout[0].script_pubkey_length.prefix
+  raw: 19
+  value: 0x19
+  endian/encoding: raw
+  explanation: Length of locking script.
+
+[000161-000161] [0x0000a1-0x0000a1] transaction.vout[0].script_pubkey_length
+  raw: 19
+  value: 25
+  endian/encoding: CompactSize
+  explanation: Length of locking script.
+
+[000162-000186] [0x0000a2-0x0000ba] transaction.vout[0].script_pubkey
+  raw: 76a9144b9552bc79a9de7d9ba773f140c6a8bef768ac5a88ac
+  value: 
+  endian/encoding: raw
+  explanation: Locking script (scriptPubKey).
+
+[000187-000194] [0x0000bb-0x0000c2] transaction.vout[1].value_satoshis
+  raw: d4de020000000000
+  value: 188116
+  endian/encoding: little
+  explanation: Output amount in satoshis.
+
+[000195-000195] [0x0000c3-0x0000c3] transaction.vout[1].script_pubkey_length.prefix
+  raw: 19
+  value: 0x19
+  endian/encoding: raw
+  explanation: Length of locking script.
+
+[000195-000195] [0x0000c3-0x0000c3] transaction.vout[1].script_pubkey_length
+  raw: 19
+  value: 25
+  endian/encoding: CompactSize
+  explanation: Length of locking script.
+
+[000196-000220] [0x0000c4-0x0000dc] transaction.vout[1].script_pubkey
+  raw: 76a9146cd49ffb7cdf45196d68b6ad4b9f44c41e869e4e88ac
+  value: 
+  endian/encoding: raw
+  explanation: Locking script (scriptPubKey).
+
+[000221-000224] [0x0000dd-0x0000e0] transaction.locktime
+  raw: 00000000
+  value: 0
+  endian/encoding: little
+  explanation: Transaction lock time.
+
+INPUTS
+------------------------------------------------------------------------
+Input #0
+  Previous TXID: 643ba4b55dd60cb6e3755bf37b2ddbee6cfbdad41a07ef97e97e7ba8328ccf2e
+  Previous VOUT: 0
+  scriptSig length: 106
+  scriptSig hex: 47304402201e33bb7e48d926fdb3737346a48884255f0471d1238cf882c5aa6fc44c6914be02204f866f0482b7c765fa863d1ad78b170d31c07f505c236bfb63e6184c92c540e4012102ada95393a40d9f6fddda8dcd7d08091a284e1b75ccc92a77edd807777a101329
+  scriptSig asm: 304402201e33bb7e48d926fdb3737346a48884255f0471d1238cf882c5aa6fc44c6914be02204f866f0482b7c765fa863d1ad78b170d31c07f505c236bfb63e6184c92c540e401 02ada95393a40d9f6fddda8dcd7d08091a284e1b75ccc92a77edd807777a101329
+  Sequence: 4294967295
+  Witness items: 0
+
+OUTPUTS
+------------------------------------------------------------------------
+Output #0
+  Value: 100000 sat (0.00100000 BTC)
+  scriptPubKey length: 25
+  scriptPubKey hex: 76a9144b9552bc79a9de7d9ba773f140c6a8bef768ac5a88ac
+  scriptPubKey asm: OP_DUP OP_HASH160 4b9552bc79a9de7d9ba773f140c6a8bef768ac5a OP_EQUALVERIFY OP_CHECKSIG
+  Type: pubkeyhash
+  Address: mnQbrbf1NYBfDXUTrRC29TrT7cVBTcEe7i
+
+Output #1
+  Value: 188116 sat (0.00188116 BTC)
+  scriptPubKey length: 25
+  scriptPubKey hex: 76a9146cd49ffb7cdf45196d68b6ad4b9f44c41e869e4e88ac
+  scriptPubKey asm: OP_DUP OP_HASH160 6cd49ffb7cdf45196d68b6ad4b9f44c41e869e4e OP_EQUALVERIFY OP_CHECKSIG
+  Type: pubkeyhash
+  Address: mqSPzDBnNAJKpPU8FeXjvHJ4GpJzqDK54F

@@ -1,0 +1,37 @@
+﻿{
+    "amount":  0.00289116,
+    "confirmations":  6,
+    "blockhash":  "00000000002f3b6959a7d28fe1dfa8a81bc4732db8a424a42b73cc5f7d1965e8",
+    "blockheight":  144885,
+    "blockindex":  12,
+    "blocktime":  1784542471,
+    "txid":  "643ba4b55dd60cb6e3755bf37b2ddbee6cfbdad41a07ef97e97e7ba8328ccf2e",
+    "wtxid":  "5d7a8b4579a23a7d27ac6970ffac30de7ac74d0ab87c81b406b8608bc56c16ca",
+    "walletconflicts":  [
+
+                        ],
+    "mempoolconflicts":  [
+
+                         ],
+    "time":  1784540007,
+    "timereceived":  1784540007,
+    "bip125-replaceable":  "no",
+    "details":  [
+                    {
+                        "address":  "moZzyzqauu3eE2jgjDUQSCE6rRCwfdsPid",
+                        "parent_descs":  [
+                                             "pkh([dfad144a/44h/1h/0h]tpubDD7RPZTjCN2eVtuA9Y1tTMnT4FH21tXrtxLU6XdETgveXj7bCm55qHSFjGhGjc89m7V6swbigewrc73D4aVGo6QBgjzACUNeAwCRJVmymiZ/0/*)#v5e7j9ux"
+                                         ],
+                        "category":  "receive",
+                        "amount":  0.00289116,
+                        "label":  "faucet-funding",
+                        "vout":  0,
+                        "abandoned":  false
+                    }
+                ],
+    "hex":  "020000000001011f9cc14f1c72e55ff87c1a99de191f8c9f86e2864be05d31923194763b0acff40000000000fdffffff025c690400000000001976a91458547fa1ab888340969ca3b73a305f4eaeb8bb9088ac55bbea9f000000001976a914338385f4064d5a0135571752417afa3ed830fe5688ac0140fcab616803f83ef63dd36c1923ed9e626474726e3a4f98ca9aa1b895d8acf06657cbe959c8b5586ca4cc41c1da844c845e81d5185c2923ed59615abee27db31af2350200",
+    "lastprocessedblock":  {
+                               "hash":  "00000000007da8d95d176462fb0a7300ef8c292d29e91e6c7dd380351c4425d0",
+                               "height":  144890
+                           }
+}

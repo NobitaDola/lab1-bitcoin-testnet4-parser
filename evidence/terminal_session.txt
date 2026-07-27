@@ -1,0 +1,24 @@
+﻿**********************
+Windows PowerShell 脚本开始
+开始时间: 20260720145524
+用户名: Nobita\Nobita
+RunAs 用户: Nobita\Nobita
+配置名称: 
+计算机: NOBITA (Microsoft Windows NT 10.0.22631.0)
+主机应用程序: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+进程 ID: 20112
+PSVersion: 5.1.22621.4391
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.22621.4391
+BuildVersion: 10.0.22621.4391
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+已启动脚本，输出文件为 E:\Blockchain_HW1\evidence\terminal_session.txt
+PS C:\Users\<USER>> Stop-Transcript
+**********************
+Windows PowerShell 脚本结束
+结束时间: 20260720145556
+**********************

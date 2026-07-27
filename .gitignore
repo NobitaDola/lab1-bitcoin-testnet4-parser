@@ -1,0 +1,36 @@
+# Sensitive wallet material: never publish these files.
+wallet_backups/
+wallet*.dat
+
+# Wallet-local metadata that is unnecessary for reproducing the experiment.
+raw/*_wallet_info.json
+raw/*_address_info.json
+raw/loaded_wallets.json
+
+# Temporary work and duplicated export bundles.
+tmp/
+deliverables/
+notes/
+
+# Python cache and local environments.
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# LaTeX intermediate files (keep the source and final PDF).
+report/*.aux
+report/*.log
+report/*.toc
+report/*.out
+report/*.synctex.gz
+report/*.fls
+report/*.fdb_latexmk
+
+# Editors and operating-system metadata.
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+

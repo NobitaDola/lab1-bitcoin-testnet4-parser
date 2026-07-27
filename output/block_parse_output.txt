@@ -1,0 +1,23 @@
+========== Block Parser ==========
+Raw block bytes         : 28330
+Consumed bytes          : 28330
+Header bytes            : 80
+Transactions declared   : 24
+Transactions parsed     : 24
+Computed block hash     : 0000000000000000d3385bd54b4d2c69c1c7a362e4ca73565d10bd8b1c4911ca
+Expected block hash     : 0000000000000000d3385bd54b4d2c69c1c7a362e4ca73565d10bd8b1c4911ca
+Header Merkle root      : e7aa25877f785fb26b71d9283582cc7cdcec2e28d0387449085b500e8b966602
+Computed Merkle root    : e7aa25877f785fb26b71d9283582cc7cdcec2e28d0387449085b500e8b966602
+nBits                   : 190228f4
+Target                  : 000000000000000228f400000000000000000000000000000000000000000000
+Nonce                   : 2907769867
+Coinbase TXID           : 516e23a921e1cb308eae938b323aee968cfcdb78bb3fd00ee821c53e3434500f
+Expected TX index       : 6
+[PASS] Parsed all block bytes
+[PASS] Transaction count matches
+[PASS] Computed block hash matches
+[PASS] Computed Merkle root matches
+[PASS] Block hash <= target
+[PASS] Coinbase is transaction 0 and unique
+[PASS] Expected transaction found
+==================================

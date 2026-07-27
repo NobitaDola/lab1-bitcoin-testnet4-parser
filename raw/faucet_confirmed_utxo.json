@@ -1,0 +1,16 @@
+﻿{
+    "txid":  "643ba4b55dd60cb6e3755bf37b2ddbee6cfbdad41a07ef97e97e7ba8328ccf2e",
+    "vout":  0,
+    "address":  "moZzyzqauu3eE2jgjDUQSCE6rRCwfdsPid",
+    "label":  "faucet-funding",
+    "scriptPubKey":  "76a91458547fa1ab888340969ca3b73a305f4eaeb8bb9088ac",
+    "amount":  0.00289116,
+    "confirmations":  10,
+    "spendable":  true,
+    "solvable":  true,
+    "desc":  "pkh([dfad144a/44h/1h/0h/0/0]02ada95393a40d9f6fddda8dcd7d08091a284e1b75ccc92a77edd807777a101329)#skjhnt8z",
+    "parent_descs":  [
+                         "pkh([dfad144a/44h/1h/0h]tpubDD7RPZTjCN2eVtuA9Y1tTMnT4FH21tXrtxLU6XdETgveXj7bCm55qHSFjGhGjc89m7V6swbigewrc73D4aVGo6QBgjzACUNeAwCRJVmymiZ/0/*)#v5e7j9ux"
+                     ],
+    "safe":  true
+}

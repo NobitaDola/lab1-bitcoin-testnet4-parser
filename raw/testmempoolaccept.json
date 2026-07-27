@@ -1,0 +1,15 @@
+﻿[
+  {
+    "txid": "33bbe13a4927cc363a31294c6ad466e6393e24bd1ef284b67513ba95fdad09ae",
+    "wtxid": "33bbe13a4927cc363a31294c6ad466e6393e24bd1ef284b67513ba95fdad09ae",
+    "allowed": true,
+    "vsize": 225,
+    "fees": {
+      "base": 0.00001000,
+      "effective-feerate": 0.00004444,
+      "effective-includes": [
+        "33bbe13a4927cc363a31294c6ad466e6393e24bd1ef284b67513ba95fdad09ae"
+      ]
+    }
+  }
+]

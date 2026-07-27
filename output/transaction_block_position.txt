@@ -1,0 +1,8 @@
+﻿Block hash: 0000000000000000d3385bd54b4d2c69c1c7a362e4ca73565d10bd8b1c4911ca
+Block height: 144900
+Transaction count: 24
+Experiment TXID: 33bbe13a4927cc363a31294c6ad466e6393e24bd1ef284b67513ba95fdad09ae
+Parsed transaction index: 6
+Wallet block index: 6
+Coinbase TXID: 516e23a921e1cb308eae938b323aee968cfcdb78bb3fd00ee821c53e3434500f
+Result: PASS

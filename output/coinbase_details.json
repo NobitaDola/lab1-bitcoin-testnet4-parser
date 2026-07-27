@@ -1,0 +1,56 @@
+{
+  "txid": "516e23a921e1cb308eae938b323aee968cfcdb78bb3fd00ee821c53e3434500f",
+  "wtxid": "c84aa457369b787e07f454b9a1409dec5dcbb5b56bbdba032bc2dc6bb3973de9",
+  "is_coinbase": true,
+  "coinbase_height": 144900,
+  "input": {
+    "index": 0,
+    "start_offset": 88,
+    "end_offset": 178,
+    "previous_txid": "0000000000000000000000000000000000000000000000000000000000000000",
+    "previous_vout": 4294967295,
+    "script_sig_length": 50,
+    "script_sig_hex": "0304360205a7184bfb002f466f756e6472792055534120506f6f6c202364726f70676f6c642f0600522bd992000000000000",
+    "script_sig_asm": "043602 a7184bfb00 466f756e6472792055534120506f6f6c202364726f70676f6c642f0600522bd992000000000000[TRUNCATED]",
+    "sequence": 4294967294,
+    "witness": [
+      "0000000000000000000000000000000000000000000000000000000000000000"
+    ]
+  },
+  "outputs": [
+    {
+      "index": 0,
+      "start_offset": 180,
+      "end_offset": 222,
+      "value_satoshis": 5000121268,
+      "value_btc": "50.00121268",
+      "script_pubkey_length": 34,
+      "script_pubkey_hex": "512070d028a847360d7a70e85e43439b179c3288eb3134842d1cc40b4a73fc62c618",
+      "script_pubkey_asm": "OP_1 70d028a847360d7a70e85e43439b179c3288eb3134842d1cc40b4a73fc62c618",
+      "script_type": "witness_v1_taproot",
+      "address": "tb1pwrgz32z8xcxh5u8gtep58xchnseg36e3xjzz68xypd988lrzccvqyanl6m",
+      "payload_hex": "70d028a847360d7a70e85e43439b179c3288eb3134842d1cc40b4a73fc62c618"
+    },
+    {
+      "index": 1,
+      "start_offset": 223,
+      "end_offset": 269,
+      "value_satoshis": 0,
+      "value_btc": "0.00000000",
+      "script_pubkey_length": 38,
+      "script_pubkey_hex": "6a24aa21a9ed9d3249e08c22b9fdeb520a1cb854099f775a72844ad38e703bb392f3f1292d5d",
+      "script_pubkey_asm": "OP_RETURN aa21a9ed9d3249e08c22b9fdeb520a1cb854099f775a72844ad38e703bb392f3f1292d5d",
+      "script_type": "nulldata",
+      "address": "",
+      "payload_hex": ""
+    }
+  ],
+  "total_output_satoshis": 5000121268,
+  "witness_commitments": [
+    {
+      "output_index": 1,
+      "script_pubkey_hex": "6a24aa21a9ed9d3249e08c22b9fdeb520a1cb854099f775a72844ad38e703bb392f3f1292d5d",
+      "commitment_hex": "9d3249e08c22b9fdeb520a1cb854099f775a72844ad38e703bb392f3f1292d5d"
+    }
+  ]
+}

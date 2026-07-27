@@ -1,0 +1,17 @@
+﻿Input TXID: 643ba4b55dd60cb6e3755bf37b2ddbee6cfbdad41a07ef97e97e7ba8328ccf2e
+Input VOUT: 0
+Input amount: 289116 sat
+
+Receiver address: mnQbrbf1NYBfDXUTrRC29TrT7cVBTcEe7i
+Receiver amount: 100000 sat
+
+Change address: mqSPzDBnNAJKpPU8FeXjvHJ4GpJzqDK54F
+Change amount: 188116 sat
+
+Fee: 1000 sat
+
+Inputs JSON:
+[{"txid":"643ba4b55dd60cb6e3755bf37b2ddbee6cfbdad41a07ef97e97e7ba8328ccf2e","vout":0}]
+
+Outputs JSON:
+{"mnQbrbf1NYBfDXUTrRC29TrT7cVBTcEe7i":0.001,"mqSPzDBnNAJKpPU8FeXjvHJ4GpJzqDK54F":0.00188116}

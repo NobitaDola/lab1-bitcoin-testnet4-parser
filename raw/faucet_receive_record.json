@@ -1,0 +1,27 @@
+﻿{
+    "address":  "moZzyzqauu3eE2jgjDUQSCE6rRCwfdsPid",
+    "parent_descs":  [
+                         "pkh([dfad144a/44h/1h/0h]tpubDD7RPZTjCN2eVtuA9Y1tTMnT4FH21tXrtxLU6XdETgveXj7bCm55qHSFjGhGjc89m7V6swbigewrc73D4aVGo6QBgjzACUNeAwCRJVmymiZ/0/*)#v5e7j9ux"
+                     ],
+    "category":  "receive",
+    "amount":  0.00289116,
+    "label":  "faucet-funding",
+    "vout":  0,
+    "abandoned":  false,
+    "confirmations":  5,
+    "blockhash":  "00000000002f3b6959a7d28fe1dfa8a81bc4732db8a424a42b73cc5f7d1965e8",
+    "blockheight":  144885,
+    "blockindex":  12,
+    "blocktime":  1784542471,
+    "txid":  "643ba4b55dd60cb6e3755bf37b2ddbee6cfbdad41a07ef97e97e7ba8328ccf2e",
+    "wtxid":  "5d7a8b4579a23a7d27ac6970ffac30de7ac74d0ab87c81b406b8608bc56c16ca",
+    "walletconflicts":  [
+
+                        ],
+    "mempoolconflicts":  [
+
+                         ],
+    "time":  1784540007,
+    "timereceived":  1784540007,
+    "bip125-replaceable":  "no"
+}

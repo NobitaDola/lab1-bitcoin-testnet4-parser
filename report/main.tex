@@ -1,0 +1,1352 @@
+\documentclass[UTF8,zihao=-4]{ctexart}
+
+% ==================== 页面与字体（沿用课程模板） ====================
+\usepackage[
+  a4paper,
+  top=2.55cm,
+  bottom=2.45cm,
+  left=2.60cm,
+  right=2.40cm,
+  headheight=22.5pt,
+  headsep=0.65cm,
+  footskip=1.05cm
+]{geometry}
+\usepackage{graphicx}
+\graphicspath{{images/}}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{xurl}
+\usepackage{hyperref}
+\usepackage{bookmark}
+\usepackage{needspace}
+\usepackage{etoolbox}
+\usepackage{amsmath}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{listings}
+\usepackage{seqsplit}
+\usepackage[most]{tcolorbox}
+
+% ==================== 山大视觉色 ====================
+\definecolor{SDUred}{cmyk}{0.26,1,1,0.28}
+\definecolor{SDUdark}{RGB}{70,70,70}
+\definecolor{SDUlight}{RGB}{247,243,243}
+\definecolor{rulegray}{RGB}{205,205,205}
+\definecolor{codebg}{RGB}{249,247,247}
+
+\hypersetup{
+  unicode=true,
+  hypertexnames=false,
+  colorlinks=true,
+  linkcolor=SDUred,
+  urlcolor=SDUred,
+  citecolor=SDUred,
+  pdfauthor={孙增吉、王浩博、衣洪顺、邓方旭},
+  pdftitle={Bitcoin Testnet4 交易构造、逐字节解析与区块 PoW 验证},
+  pdfsubject={网络安全创新创业课课程作业一实验报告}
+}
+\urlstyle{same}
+\Urlmuskip=0mu plus 1mu
+\emergencystretch=2em
+
+% ==================== 正文版式 ====================
+\setcounter{secnumdepth}{3}
+\renewcommand{\thesection}{\arabic{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+\setcounter{tocdepth}{2}
+\renewcommand{\contentsname}{目\quad 录}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.18em}
+\linespread{1.38}
+\setlist[itemize]{leftmargin=2.2em,itemsep=0.25em,topsep=0.45em,parsep=0pt}
+\setlist[enumerate]{leftmargin=2.4em,itemsep=0.25em,topsep=0.45em,parsep=0pt}
+
+% ==================== 标题层级 ====================
+\titleformat{\section}[block]
+  {\heiti\zihao{3}\color{SDUred}}
+  {\raisebox{0.05em}{\rule{3.5pt}{1.05em}}\hspace{0.65em}\thesection}
+  {0.65em}{}
+  [\vspace{0.15em}\color{rulegray}\titlerule]
+  \titleformat{name=\section,numberless}[block]
+  {\heiti\zihao{3}\color{SDUred}}
+  {}{0pt}
+  {\raisebox{0.05em}{\rule{3.5pt}{1.05em}}\hspace{0.65em}}
+  [\vspace{0.15em}\color{rulegray}\titlerule]
+\titlespacing*{\section}{0pt}{1.8em}{1.0em}
+
+\titleformat{\subsection}[block]
+  {\heiti\zihao{4}\color{SDUdark}}
+  {\thesubsection}{0.75em}{}
+\titlespacing*{\subsection}{0pt}{1.35em}{0.65em}
+
+\titleformat{\subsubsection}[block]
+  {\heiti\zihao{-4}\color{black}}
+  {\thesubsubsection}{0.75em}{}
+\titlespacing*{\subsubsection}{0pt}{1.05em}{0.45em}
+
+\pretocmd{\section}{\Needspace{5\baselineskip}}{}{}
+\pretocmd{\subsection}{\Needspace{4\baselineskip}}{}{}
+\pretocmd{\subsubsection}{\Needspace{3\baselineskip}}{}{}
+
+% ==================== 页眉页脚 ====================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\zihao{-5}\color{SDUdark}网络安全创新创业课实验报告}
+\fancyhead[R]{\zihao{-5}\color{SDUdark}山东大学网络空间安全学院}
+\fancyfoot[C]{\zihao{-5}\color{SDUdark}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\makeatletter
+\renewcommand{\headrule}{\hbox to\headwidth{\color{SDUred!65}\leaders\hrule height \headrulewidth\hfill}}
+\makeatother
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyhead[L]{\zihao{-5}\color{SDUdark}网络安全创新创业课实验报告}
+  \fancyhead[R]{\zihao{-5}\color{SDUdark}山东大学网络空间安全学院}
+  \fancyfoot[C]{\zihao{-5}\color{SDUdark}\thepage}
+  \renewcommand{\headrulewidth}{0.4pt}
+}
+
+% ==================== 表格、图注与代码 ====================
+\setlength{\LTpre}{0.8em}
+\setlength{\LTpost}{0.8em}
+\setlength{\tabcolsep}{3.3pt}
+\renewcommand{\arraystretch}{1.35}
+\arrayrulecolor{SDUred!35}
+\captionsetup{
+  font=small,
+  labelfont={bf,color=SDUred},
+  textfont={color=SDUdark},
+  labelsep=quad,
+  justification=centering,
+  skip=6pt
+}
+
+\lstset{
+  basicstyle=\ttfamily\zihao{-5},
+  columns=fullflexible,
+  breaklines=true,
+  keepspaces=true,
+  showstringspaces=false,
+  frame=single,
+  rulecolor=\color{SDUred!35},
+  backgroundcolor=\color{codebg},
+  xleftmargin=0.4em,
+  xrightmargin=0.4em,
+  aboveskip=0.65em,
+  belowskip=0.65em
+}
+
+\newtcolorbox{reportnote}[1]{
+  enhanced,
+  breakable,
+  colback=SDUlight,
+  colframe=SDUred!55,
+  boxrule=0.45pt,
+  arc=1pt,
+  left=7pt,right=7pt,top=6pt,bottom=6pt,
+  title={#1},
+  coltitle=SDUred,
+  fonttitle=\heiti\bfseries
+}
+
+\newtcolorbox{pendingfigure}{
+  enhanced,
+  colback=white,
+  colframe=SDUdark!45,
+  boxrule=0.45pt,
+  frame style={dash pattern=on 3pt off 2pt},
+  arc=0pt,
+  height=5.0cm,
+  valign=center,
+  halign=center,
+  left=8pt,right=8pt,top=8pt,bottom=8pt
+}
+
+\newcommand{\CoverLabel}[1]{\makebox[5em][s]{\songti #1}}
+\newcommand{\CoverFill}[1]{\underline{\makebox[11.0cm][c]{\songti\strut #1}}}
+
+\newcommand{\AppendixHeading}[2]{%
+  \clearpage
+  \section*{附录 #1：#2}
+  \phantomsection
+  \addcontentsline{toc}{section}{附录 #1：#2}
+  \setcounter{table}{0}
+  \setcounter{figure}{0}
+  \renewcommand{\thetable}{#1-\arabic{table}}
+  \renewcommand{\thefigure}{#1-\arabic{figure}}
+}
+
+\begin{document}
+
+
+
+% ==================== 封面 ====================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+\vspace*{-1.0cm}
+\includegraphics[width=0.60\textwidth]{sdu_logo.jpg}
+
+\vspace{0.25cm}
+
+{\heiti\zihao{1}\bfseries Bitcoin Testnet4 交易构造、}\\[0.45cm]
+{\heiti\zihao{1}\bfseries 逐字节解析与区块 PoW 验证}\\[0.75cm]
+{\kaishu\zihao{3}\color{SDUdark} 课程作业一实验报告}
+
+\vspace{1.15cm}
+
+\zihao{4}
+\setlength{\tabcolsep}{0pt}
+\renewcommand{\arraystretch}{1.75}
+\begin{tabular}{@{}r l@{}}
+  \CoverLabel{课程名称} & \CoverFill{网络安全创新创业实践课} \\
+  \CoverLabel{学院} & \CoverFill{网络空间安全学院(研究院)} \\
+  \CoverLabel{负责人姓名} & \CoverFill{孙增吉 202300460070} \\
+  \CoverLabel{成员姓名} & \CoverFill{王浩博 202322460131} \\
+  \CoverLabel{} & \CoverFill{衣洪顺 202322460128} \\
+  \CoverLabel{} & \CoverFill{邓方旭 202300460162} \\
+\end{tabular}
+
+\vfill
+
+{\zihao{3}\songti 2026年7月21日}
+
+\vspace{0.6cm}
+{\color{SDUred!80}\rule{0.72\textwidth}{1pt}}
+\end{center}
+\end{titlepage}
+
+
+\pagenumbering{Roman}
+
+
+
+\begin{spacing}{1.18}\tableofcontents\end{spacing}\thispagestyle{plain}\clearpage
+
+\pagenumbering{arabic}
+
+\section{实验任务与目标}
+
+\subsection{课程作业要求}
+
+课程作业要求将 Bitcoin 的区块链、区块、交易、输入、输出、锁定脚本、解锁脚本以及工作量证明机制串联起来，完成一次真实的测试网交易，并将交易与完整区块的原始序列化数据解析到字节乃至比特级。任务强调“Put All Things Together”：不仅要观察区块浏览器或调用现成接口，还要保存原始数据并通过脚本逐字节解释其结构。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1.0\textwidth,height=0.5\textheight,keepaspectratio]{课程作业任务说明.png}
+  \par\vspace{0.55em}
+  \caption{作业一任务说明}
+\end{figure}
+
+
+\subsection{实验目标}
+
+\begin{itemize}
+
+  \item 在 Bitcoin Testnet4 上部署并同步全节点，开启 RPC 服务和 txindex 完整交易索引；
+
+  \item 创建发送方与接收方钱包，获得测试币并明确待花费 UTXO；
+
+  \item 手工构造、签名、验证并广播一笔测试网交易，保存 TXID、原始交易 Hex 和确认区块信息；
+
+  \item 逐字段、逐字节解析交易 Version、输入、输出、scriptSig、scriptPubKey、Sequence 和 Locktime；
+
+  \item 获取完整原始区块，解析固定 80 字节区块头、交易数量、Coinbase 和全部普通交易；
+
+  \item 自行重算 TXID、Merkle Root、区块哈希和 PoW target，完成一致性校验；
+
+  \item 保存源代码、CSV/JSON 输出、原始 Hex 和截图证据，形成可追溯的课程作业材料。
+
+\end{itemize}
+
+\subsection{实验总体流程}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.25\textwidth}|>{\raggedright\arraybackslash}p{0.52\textwidth}|}
+\hline
+\rowcolor{SDUred!13}\bfseries 阶段 & 主要操作 & 关键产物 \\
+\hline
+\rowcolor{SDUlight} 阶段 1：节点环境 & 安装 Bitcoin Core，启动 Testnet4，全量同步并开启 txindex & 节点状态、版本信息、索引状态 \\
+\hline
+阶段 2：钱包与 UTXO & 创建两个钱包，生成 Legacy 地址，领取测试币并确认 UTXO & 地址、scriptPubKey、水龙头 TXID、UTXO \\
+\hline
+\rowcolor{SDUlight} 阶段 3：交易构造 & 指定单个输入、收款输出、找零输出和手续费，签名并广播 & 未签名/已签名 Hex、实验 TXID \\
+\hline
+阶段 4：链上确认 & 监控内存池与确认数，获取区块哈希及完整原始区块 & block.hex、block\_header.hex、区块元数据 \\
+\hline
+\rowcolor{SDUlight} 阶段 5：底层解析 & 逐字节解析交易与区块，验证哈希、Merkle Root 和 PoW & CSV、JSON、PASS 日志、实验结论 \\
+\hline
+\end{tabular}
+\caption{实验总体实施流程}
+\end{table}
+
+\section{理论基础}
+
+\subsection{UTXO 交易模型}
+
+Bitcoin 不以“账户余额”作为共识层的基本状态，而以未花费交易输出（Unspent Transaction Output，UTXO）作为价值载体。每个普通交易输入通过“前序交易 TXID + 前序输出索引 vout”引用一个既有 UTXO；交易输出给出金额和新的锁定脚本，从而生成新的 UTXO。一个 UTXO 被某笔有效交易消费后，不能再被其他交易重复使用。
+
+
+\[\mathrm{fee}=\sum(\mathrm{input\ prevout\ value})-\sum(\mathrm{output\ value})\]
+
+本实验交易消费水龙头交易的第 0 个输出，输入总额为 289116 sat；生成接收方输出 100000 sat 和找零输出 188116 sat，因此手续费为 289116−100000−188116=1000 sat。
+
+
+\subsection{原始交易序列化、CompactSize 与字节序}
+
+Bitcoin 交易在 P2P 网络和区块中以二进制序列化形式传播，常用十六进制文本展示。Version、vout、Sequence、金额和 Locktime 等多字节整数采用小端序。交易哈希在输入中按内部字节序存储，显示 Previous TXID 时需要反转 32 字节。输入数量、输出数量、脚本长度和区块交易数量使用 CompactSize 变长整数编码。
+
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.25\textwidth}|>{\raggedright\arraybackslash}p{0.52\textwidth}|}
+\hline
+\rowcolor{SDUred!13}\bfseries CompactSize 首字节 & 后续字节 & 数值解释 \\
+\hline
+\rowcolor{SDUlight} 00–fc & 无 & 首字节本身即数值 \\
+\hline
+fd & 2 字节小端序 & 16 位无符号整数 \\
+\hline
+\rowcolor{SDUlight} fe & 4 字节小端序 & 32 位无符号整数 \\
+\hline
+ff & 8 字节小端序 & 64 位无符号整数 \\
+\hline
+\end{tabular}
+\caption{CompactSize 编码规则}
+\end{table}
+
+\subsection{P2PKH 锁定脚本与解锁脚本}
+
+本实验选用 Legacy/P2PKH 地址，使输入中的 scriptSig 和输出中的 scriptPubKey 结构清晰可见。标准 P2PKH 锁定脚本如下：
+
+
+\begin{reportnote}{标准 P2PKH 锁定脚本}\ttfamily OP\_DUP OP\_HASH160 <20-byte PubKeyHash> OP\_EQUALVERIFY OP\_CHECKSIG\\Hex: 76 a9 14 <20 bytes> 88 ac\end{reportnote}
+
+花费该输出时，scriptSig 将 DER 编码的 ECDSA 签名及 SIGHASH 类型和压缩公钥压入栈中。执行脚本时，节点先对公钥计算 HASH160 并与锁定脚本内的公钥哈希比较，再通过 OP\_CHECKSIG 验证签名，从而确认花费者掌握对应私钥。
+
+
+\subsection{TXID、WTXID 与双 SHA-256}
+
+交易标识由序列化交易计算。Legacy 非 SegWit 交易不包含 Witness，因此 TXID 与 WTXID 相同。计算时对交易字节执行两次 SHA-256，再反转 32 字节摘要用于人类可读显示。
+
+
+\[\mathrm{TXID}=\operatorname{reverse}(\mathrm{SHA256}(\mathrm{SHA256}(\mathrm{serialized\_transaction})))\]
+
+\subsection{区块头与 Merkle Root、PoW}
+
+Bitcoin 区块由固定 80 字节区块头、CompactSize 交易数量和连续序列化交易组成。区块头依次包含 Version、Previous Block Hash、Merkle Root、Timestamp、nBits 和 Nonce；区块哈希只对 80 字节区块头执行双 SHA-256。
+
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.14\textwidth}|>{\raggedright\arraybackslash}p{0.19\textwidth}|>{\raggedright\arraybackslash}p{0.23\textwidth}|>{\raggedright\arraybackslash}p{0.35\textwidth}|}
+\hline
+\rowcolor{SDUred!13}\bfseries 偏移（字节） & 长度 & 字段 & 说明 \\
+\hline
+\rowcolor{SDUlight} 0–3 & 4 & Version & 版本与软分叉信号位 \\
+\hline
+4–35 & 32 & Previous Block Hash & 前一区块哈希，内部字节序 \\
+\hline
+\rowcolor{SDUlight} 36–67 & 32 & Merkle Root & 区块内交易集合承诺 \\
+\hline
+68–71 & 4 & Timestamp & Unix 时间戳 \\
+\hline
+\rowcolor{SDUlight} 72–75 & 4 & nBits & 紧凑难度目标 \\
+\hline
+76–79 & 4 & Nonce & 矿工搜索的随机数 \\
+\hline
+\end{tabular}
+\caption{Bitcoin 固定 80 字节区块头结构}
+\end{table}
+
+Merkle Root 由区块内全部 TXID 按顺序构造：每层将相邻两个内部字节序哈希拼接后执行双 SHA-256；若某层节点数为奇数，则复制最后一个节点。nBits 的高 1 字节为 exponent，低 3 字节为 coefficient，目标值计算如下：
+
+
+\[\mathrm{target}=\mathrm{coefficient}\times256^{(\mathrm{exponent}-3)}\]
+
+\[\mathrm{PoW\ valid}\iff \operatorname{int}(\mathrm{block\_hash},16)\leq \mathrm{target}\]
+
+\newpage
+\section{实验环境与数据规划}
+
+\subsection{软件、网络与目录}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.31\textwidth}|>{\raggedright\arraybackslash}p{0.63\textwidth}|}
+\hline
+\rowcolor{SDUred!13}\bfseries 项目 & 配置 \\
+\hline
+\rowcolor{SDUlight} 操作系统 & Windows 10/11 64 位；Windows PowerShell 5.1 \\
+\hline
+Bitcoin Core & 31.1.0；程序目录 \path{E:\Bitcoin} \\
+\hline
+\rowcolor{SDUlight} 测试网络 & Bitcoin Testnet4 \\
+\hline
+节点数据目录 & \path{E:\BitcoinTestnet4} \\
+\hline
+\rowcolor{SDUlight} 实验根目录 & \path{E:\Blockchain_HW1} \\
+\hline
+RPC/索引参数 & -testnet4、-server=1、-txindex=1 \\
+\hline
+\rowcolor{SDUlight} 开发工具 & VSCode、Python 3（解析器仅使用标准库） \\
+\hline
+钱包 & hw1\_sender、hw1\_receiver \\
+\hline
+\end{tabular}
+\caption{实验软件与目录环境}
+\end{table}
+
+\begin{lstlisting}
+bitcoin-qt.exe -testnet4 -datadir=E:\BitcoinTestnet4 -server=1 -txindex=1
+bitcoin-cli.exe -testnet4 -datadir=E:\BitcoinTestnet4 -rpcwait getblockchaininfo
+\end{lstlisting}
+
+\subsection{节点同步与索引检查}
+
+节点同步完成时，blocks 与 headers 均为 144881，verificationprogress=1，initialblockdownload=false；网络连接数为 10，txindex.synced=true。上述状态说明节点已追上 Testnet4 链头，完整交易索引可用于根据 TXID 查询历史原始交易。
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.58\textheight,keepaspectratio]{01_version.png}
+  \caption{Bitcoin Core 31.1.0 版本信息}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.58\textheight,keepaspectratio]{02_testnet4_sync.png}
+  \caption{Testnet4 节点同步完成}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.58\textheight,keepaspectratio]{03_txindex.png}
+  \caption{txindex 完整交易索引同步状态}
+\end{figure}
+
+\section{实验实施过程}
+
+\subsection{钱包创建与 P2PKH 地址生成}
+
+实验创建发送方钱包 hw1\_sender 和接收方钱包 hw1\_receiver，并显式指定 legacy 地址类型生成 P2PKH 地址。资金地址、接收地址和找零地址分别属于不同用途，便于在原始交易中准确识别收款输出和找零输出。
+
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.31\textwidth}|>{\raggedright\arraybackslash}p{0.63\textwidth}|}
+\hline
+\rowcolor{SDUred!13}\bfseries 对象 & 地址或 scriptPubKey \\
+\hline
+\rowcolor{SDUlight} 资金地址 & \texttt{\seqsplit{moZzyzqauu3eE2jgjDUQSCE6rRCwfdsPid}} \\
+\hline
+资金脚本 & \texttt{\seqsplit{76a91458547fa1ab888340969ca3b73a305f4eaeb8bb9088ac}} \\
+\hline
+\rowcolor{SDUlight} 收款地址 & \texttt{\seqsplit{mnQbrbf1NYBfDXUTrRC29TrT7cVBTcEe7i}} \\
+\hline
+收款脚本 & \texttt{\seqsplit{76a9144b9552bc79a9de7d9ba773f140c6a8bef768ac5a88ac}} \\
+\hline
+\rowcolor{SDUlight} 找零地址 & \texttt{\seqsplit{mqSPzDBnNAJKpPU8FeXjvHJ4GpJzqDK54F}} \\
+\hline
+找零脚本 & \texttt{\seqsplit{76a9146cd49ffb7cdf45196d68b6ad4b9f44c41e869e4e88ac}} \\
+\hline
+\end{tabular}
+\caption{实验使用的 P2PKH 地址与 scriptPubKey}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.94\textwidth,height=0.30\textheight,keepaspectratio]{04a_wallets_created.png}
+  \par\vspace{0.55em}
+  \includegraphics[width=0.94\textwidth,height=0.30\textheight,keepaspectratio]{04b_legacy_address_script.png}
+  \caption{发送方、接收方钱包与资金地址检查}
+\end{figure}
+
+\subsection{测试币领取及异常处理}
+
+首次使用 faucet.testnet4.dev 时，页面显示无法获取水龙头余额并在提交时返回错误。钱包中 trusted、untrusted\_pending、listtransactions 和 listunspent 均未出现新增记录，说明该请求没有形成链上交易。为保留问题证据，实验记录了失败页面，随后改用 Coinfaucet Testnet4 水龙头。
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.58\textheight,keepaspectratio]{05a_testnet4dev_faucet_error.png}
+  \caption{首次 Testnet4 水龙头请求失败}
+\end{figure}
+
+Coinfaucet 成功向资金地址发送 0.00289116 tBTC。水龙头交易 TXID 为 \texttt{\seqsplit{643ba4b55dd60cb6e3755bf37b2ddbee6cfbdad41a07ef97e97e7ba8328ccf2e}}。
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.58\textheight,keepaspectratio]{05_faucet_success.png}
+  \caption{Coinfaucet 成功发送 0.00289116 tBTC}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.58\textheight,keepaspectratio]{05b_wallet_pending_balance.png}
+  \caption{发送方钱包识别到待确认水龙头交易}
+\end{figure}
+
+交易确认后，钱包 trusted 余额变为 0.00289116 BTC，确认区块高度为 144885，区块内索引为 12。
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.58\textheight,keepaspectratio]{06a_faucet_transaction_confirmed.png}
+  \caption{水龙头交易确认结果}
+\end{figure}
+
+listunspent 最终识别出一个 spendable=true、solvable=true、safe=true 的 P2PKH UTXO，金额 289116 sat，前序输出索引 vout=0。
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.58\textheight,keepaspectratio]{06_faucet_utxo_confirmed.png}
+  \caption{确认后的水龙头 UTXO}
+\end{figure}
+
+\subsection{交易地址与金额设计}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.58\textheight,keepaspectratio]{07_transaction_addresses.png}
+  \caption{实验交易使用的资金、收款与找零地址}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.14\textwidth}|>{\raggedright\arraybackslash}p{0.19\textwidth}|>{\raggedright\arraybackslash}p{0.23\textwidth}|>{\raggedright\arraybackslash}p{0.35\textwidth}|}
+\hline
+\rowcolor{SDUred!13}\bfseries 类型 & 用途 & 金额（sat） & 金额（BTC） \\
+\hline
+\rowcolor{SDUlight} 输入 & 水龙头 UTXO & 289116 & 0.00289116 \\
+\hline
+输出 0 & 支付给接收方 & 100000 & 0.00100000 \\
+\hline
+\rowcolor{SDUlight} 输出 1 & 返回发送方找零 & 188116 & 0.00188116 \\
+\hline
+手续费 & 输入总额减输出总额 & 1000 & 0.00001000 \\
+\hline
+\end{tabular}
+\caption{实验交易金额守恒设计}
+\end{table}
+
+金额满足 100000+188116+1000=289116 sat。交易恰好包含 1 个输入和 2 个输出：输入明确引用水龙头 UTXO，输出 0 为接收方款项，输出 1 为发送方找零。该结构既满足真实链上交易要求，也便于逐字节分析。
+
+
+\subsection{创建未签名原始交易}
+
+使用 createrawtransaction 指定 Previous TXID、vout 和两个输出。未签名交易中 scriptSig 长度为 0，不包含签名和公钥。
+
+
+\begin{lstlisting}
+createrawtransaction <inputs-json> <outputs-json> 0 false
+\end{lstlisting}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.94\textwidth,height=0.30\textheight,keepaspectratio]{08_1_unsigned_transaction.png}
+  \par\vspace{0.55em}
+  \includegraphics[width=0.94\textwidth,height=0.30\textheight,keepaspectratio]{08_2_unsigned_transaction.png}
+  \caption{未签名交易结构验证}
+\end{figure}
+
+Windows PowerShell 5.1 调用本机可执行文件时会剥离 JSON 参数内部的双引号，导致 bitcoin-cli 收到的 inputs JSON 变为 [\{txid:...,vout:0\}] 并解析失败。实验将 JSON 内部双引号转义为 \textbackslash{}" 后重新执行，问题得到解决。
+
+
+\subsection{签名、内存池预检查与广播}
+
+发送方钱包调用 signrawtransactionwithwallet 对输入完成签名，返回 complete=true。解码后 scriptSig 含 71 字节 DER 签名（包含 SIGHASH\_ALL 标志）和 33 字节压缩公钥。
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.58\textheight,keepaspectratio]{09_signed_transaction.png}
+  \caption{已签名交易与 scriptSig}
+\end{figure}
+
+广播前调用 testmempoolaccept 检查共识与节点策略，结果 allowed=true，vsize=225 vB，基础手续费为 0.00001000 BTC。
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.58\textheight,keepaspectratio]{10_mempool_accept.png}
+  \caption{交易通过内存池接受测试}
+\end{figure}
+
+随后调用 sendrawtransaction 广播交易，返回 TXID \texttt{\seqsplit{33bbe13a4927cc363a31294c6ad466e6393e24bd1ef284b67513ba95fdad09ae}}。返回值长度为 64 个十六进制字符，并与本地 decoderawtransaction 计算结果完全一致。
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.58\textheight,keepaspectratio]{11a_transaction_broadcast.png}
+  \caption{实验交易广播成功}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\textwidth,height=0.52\textheight,keepaspectratio]{11b_wallet_after_broadcast.png}
+  \caption{广播后的发送方钱包状态}
+\end{figure}
+
+\subsection{等待确认并定位区块}
+
+交易广播后，接收方钱包立即识别到 +0.00100000 BTC，但 confirmations=0，说明交易尚在内存池等待矿工打包。监控脚本同时查询链高度、最新区块时间、确认数和内存池状态。最终确认数升至 4，交易从内存池移除并写入高度 144900 的区块。
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.58\textheight,keepaspectratio]{12_transaction_confirmed.png}
+  \caption{实验交易确认与区块定位}
+\end{figure}
+
+确认区块哈希为 \texttt{\seqsplit{0000000000000000d3385bd54b4d2c69c1c7a362e4ca73565d10bd8b1c4911ca}}，区块内交易索引为 6。
+
+
+\subsection{输入、输出与手续费交叉验证}
+
+通过 getrawtransaction verbosity=2 获取输入所引用的 prevout 金额，程序计算输入总额为 289116 sat、输出总额为 288116 sat，二者之差为 1000 sat；该结果与 Bitcoin Core 返回的 fee 字段一致。
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.94\textwidth,height=0.30\textheight,keepaspectratio]{13_1_transaction_amount_verification.png}
+  \par\vspace{0.55em}
+  \includegraphics[width=0.94\textwidth,height=0.30\textheight,keepaspectratio]{13_2_transaction_amount_verification.png}
+  \caption{交易金额守恒与手续费验证}
+\end{figure}
+
+\subsection{导出原始交易和完整区块}
+
+实验使用 getrawtransaction 导出 225 字节原始交易，使用 getblock <blockhash> 0 导出 28330 字节完整原始区块，并提取其前 160 个十六进制字符作为固定 80 字节区块头。
+
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}{0.96\textwidth}
+    \begin{lstlisting}[basicstyle=\ttfamily\tiny]
+02000000012ecf8c32a87b7ee997ef071ad4dafb6ceedb2d7bf35b75e3b60cd65db5a43b64000000006a47304402201e
+33bb7e48d926fdb3737346a48884255f0471d1238cf882c5aa6fc44c6914be02204f866f0482b7c765fa863d1ad78b17
+0d31c07f505c236bfb63e6184c92c540e4012102ada95393a40d9f6fddda8dcd7d08091a284e1b75ccc92a77edd80777
+7a101329ffffffff02a0860100000000001976a9144b9552bc79a9de7d9ba773f140c6a8bef768ac5a88acd4de020000
+0000001976a9146cd49ffb7cdf45196d68b6ad4b9f44c41e869e4e88ac00000000
+    \end{lstlisting}
+  \end{minipage}
+  \caption{完整原始交易十六进制数据（225 字节）}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}{0.96\textwidth}
+    \begin{lstlisting}[basicstyle=\ttfamily\tiny]
+00000121cf6d2ade49ddf01cbd8092c0941a77417fa920f31f02731559e4f000000000000266968b0e505b08497438d0
+282eecdc7ccc823528d9716bb25f787f8725aae7cd075e6af42802190b0c51ad
+    \end{lstlisting}
+  \end{minipage}
+  \caption{固定 80 字节区块头十六进制数据}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}{0.96\textwidth}
+    \begin{lstlisting}[basicstyle=\ttfamily\tiny]
+00000121cf6d2ade49ddf01cbd8092c0941a77417fa920f31f02731559e4f000000000000266968b0e505b08497438d0
+282eecdc7ccc823528d9716bb25f787f8725aae7cd075e6af42802190b0c51ad18020000000001010000000000000000
+000000000000000000000000000000000000000000000000ffffffff320304360205a7184bfb002f466f756e64727920
+55534120506f6f6c202364726f70676f6c642f0600522bd992000000000000feffffff02b4cb072a0100000022512070
+d028a847360d7a70e85e43439b179c3288eb3134842d1cc40b4a73fc62c6180000000000000000266a24aa21a9ed9d32
+49e08c22b9fdeb520a1cb854099f775a72844ad38e703bb392f3f1292d5d012000000000000000000000000000000000
+0000000000000000000000000000000003360200010000000001018bcee9fe261307bdb4f61e002ece3f5a567a466bb2
+d74ce4a8e05c9878257c5c0000000000fdffffff03105e5f000000000016001403a11ef572d484a988edf0b2976d7bc6
+306af37f93925e000000000016001403...
+    \end{lstlisting}
+  \end{minipage}
+  \caption{完整原始区块十六进制数据开头}
+\end{figure}
+
+\section{原始交易逐字节解析}
+
+\subsection{解析器设计}
+
+交易解析器读取 transaction.hex，将字节流封装为带偏移的 Reader。所有 read、read\_uint\_le 和 read\_varint 操作均向 ParseRecorder 写入字段记录，并为每一个被消费的字节保存偏移、Hex、8 位二进制、字段名称、字段内索引、字节序和语义。脚本解析器进一步识别直接推栈、OP\_PUSHDATA1/2/4 以及常见 Script 操作码。
+
+
+\begin{lstlisting}
+raw = bytes.fromhex(transaction_hex)
+version = read_uint_le(4)
+input_count = read_compact_size()
+for input in inputs: parse_prevout_and_scriptSig()
+for output in outputs: parse_value_and_scriptPubKey()
+txid = reverse(hash256(serialized_transaction))
+\end{lstlisting}
+
+\subsection{交易总体解析结果}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.31\textwidth}|>{\raggedright\arraybackslash}p{0.63\textwidth}|}
+\hline
+\rowcolor{SDUred!13}\bfseries 字段 & 解析值 \\
+\hline
+\rowcolor{SDUlight} TXID & \texttt{\seqsplit{33bbe13a4927cc363a31294c6ad466e6393e24bd1ef284b67513ba95fdad09ae}} \\
+\hline
+WTXID & \texttt{\seqsplit{33bbe13a4927cc363a31294c6ad466e6393e24bd1ef284b67513ba95fdad09ae}} \\
+\hline
+\rowcolor{SDUlight} Version & 2 \\
+\hline
+SegWit & False \\
+\hline
+\rowcolor{SDUlight} 输入数量 & 1 \\
+\hline
+输出数量 & 2 \\
+\hline
+\rowcolor{SDUlight} Locktime & 0 \\
+\hline
+Size / VSize / Weight & 225 B / 225 vB / 900 WU \\
+\hline
+\end{tabular}
+\caption{实验交易总体结构}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.58\textheight,keepaspectratio]{16a_transaction_fields.png}
+  \caption{交易解析器总体结果与一致性检查}
+\end{figure}
+
+\subsection{交易字段偏移与数值}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.14\textwidth}|>{\raggedright\arraybackslash}p{0.19\textwidth}|>{\raggedright\arraybackslash}p{0.23\textwidth}|>{\raggedright\arraybackslash}p{0.35\textwidth}|}
+\hline
+\rowcolor{SDUred!13}\bfseries 字节偏移 & 原始 Hex & 字段 & 解析结果 \\
+\hline
+\rowcolor{SDUlight} 0–3 & 02000000 & Version & 2，小端序 \\
+\hline
+4 & 01 & Input Count & 1，CompactSize \\
+\hline
+\rowcolor{SDUlight} 5–36 & 2ecf8c32…b5a43b64 & Previous TXID & 反转后为水龙头 TXID \\
+\hline
+37–40 & 00000000 & Previous VOUT & 0 \\
+\hline
+\rowcolor{SDUlight} 41 & 6a & scriptSig Length & 106 字节 \\
+\hline
+42–147 & 47304402…a101329 & scriptSig & 签名 + 压缩公钥 \\
+\hline
+\rowcolor{SDUlight} 148–151 & ffffffff & Sequence & 4294967295 \\
+\hline
+152 & 02 & Output Count & 2 \\
+\hline
+\rowcolor{SDUlight} 153–160 & a086010000000000 & Output 0 Value & 100000 sat \\
+\hline
+161 & 19 & Output 0 Script Length & 25 字节 \\
+\hline
+\rowcolor{SDUlight} 162–186 & 76a914…88ac & Output 0 scriptPubKey & P2PKH 收款输出 \\
+\hline
+187–194 & d4de020000000000 & Output 1 Value & 188116 sat \\
+\hline
+\rowcolor{SDUlight} 195 & 19 & Output 1 Script Length & 25 字节 \\
+\hline
+196–220 & 76a914…88ac & Output 1 scriptPubKey & P2PKH 找零输出 \\
+\hline
+\rowcolor{SDUlight} 221–224 & 00000000 & Locktime & 0 \\
+\hline
+\end{tabular}
+\caption{实验交易字段级逐字节解析}
+\end{table}
+
+交易解析程序共生成 225 行字节映射，偏移范围为 0～224，不存在缺失或重复偏移。每一行同时记录 8 位二进制表示，因此不仅完成字段级解析，也覆盖了“parse the tx data down to every bit”的要求。
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.58\textheight,keepaspectratio]{16b_transaction_byte_map.png}
+  \caption{交易逐字节与逐位映射}
+\end{figure}
+
+\subsection{输入与 scriptSig 解析}
+
+输入中的 Previous TXID 原始字节为 \texttt{\seqsplit{2ecf8c32a87b7ee997ef071ad4dafb6ceedb2d7bf35b75e3b60cd65db5a43b64}}。反转后得到水龙头交易 TXID \texttt{\seqsplit{643ba4b55dd60cb6e3755bf37b2ddbee6cfbdad41a07ef97e97e7ba8328ccf2e}}，前序输出索引为 0，证明该输入准确消费水龙头 UTXO。
+
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.14\textwidth}|>{\raggedright\arraybackslash}p{0.19\textwidth}|>{\raggedright\arraybackslash}p{0.23\textwidth}|>{\raggedright\arraybackslash}p{0.35\textwidth}|}
+\hline
+\rowcolor{SDUred!13}\bfseries scriptSig 偏移 & 操作码 & 数据长度 & 含义 \\
+\hline
+\rowcolor{SDUlight} 0 & 0x47 / PUSH\_71 & 71 字节 & DER 编码签名 + 末尾 SIGHASH\_ALL(0x01) \\
+\hline
+72 & 0x21 / PUSH\_33 & 33 字节 & 压缩 secp256k1 公钥，首字节 0x02 \\
+\hline
+\end{tabular}
+\caption{scriptSig 推栈结构}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.58\textheight,keepaspectratio]{16c_transaction_scripts.png}
+  \caption{scriptSig 与 P2PKH scriptPubKey 操作码解析}
+\end{figure}
+
+\subsection{两个 P2PKH 输出解析}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.14\textwidth}|>{\raggedright\arraybackslash}p{0.19\textwidth}|>{\raggedright\arraybackslash}p{0.23\textwidth}|>{\raggedright\arraybackslash}p{0.35\textwidth}|}
+\hline
+\rowcolor{SDUred!13}\bfseries 输出 & 金额 & 地址 & PubKeyHash \\
+\hline
+\rowcolor{SDUlight} vout 0 & 100000 sat & \texttt{\seqsplit{mnQbrbf1NYBfDXUTrRC29TrT7cVBTcEe7i}} & \texttt{\seqsplit{4b9552bc79a9de7d9ba773f140c6a8bef768ac5a}} \\
+\hline
+vout 1 & 188116 sat & \texttt{\seqsplit{mqSPzDBnNAJKpPU8FeXjvHJ4GpJzqDK54F}} & \texttt{\seqsplit{6cd49ffb7cdf45196d68b6ad4b9f44c41e869e4e}} \\
+\hline
+\end{tabular}
+\caption{两个 P2PKH 输出}
+\end{table}
+
+两个输出脚本均为 25 字节标准 P2PKH：76 a9 14 <20-byte hash> 88 ac。解析器提取 20 字节公钥哈希，添加 Testnet 地址版本前缀 0x6f，计算 Base58Check 校验和后恢复出地址，结果与创建交易时的收款地址和找零地址完全一致。
+
+
+\subsection{TXID 与手续费验证}
+
+解析器对 225 字节原始交易执行双 SHA-256 并反转摘要，得到 \texttt{\seqsplit{33bbe13a4927cc363a31294c6ad466e6393e24bd1ef284b67513ba95fdad09ae}}，与 decoderawtransaction、sendrawtransaction 及 Bitcoin Core 查询结果一致。由于交易不含 Witness，TXID 与 WTXID 相同。
+
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.14\textwidth}|>{\raggedright\arraybackslash}p{0.19\textwidth}|>{\raggedright\arraybackslash}p{0.23\textwidth}|>{\raggedright\arraybackslash}p{0.35\textwidth}|}
+\hline
+\rowcolor{SDUred!13}\bfseries 验证项目 & 程序计算 & Bitcoin Core/预期 & 结论 \\
+\hline
+\rowcolor{SDUlight} TXID & 33bbe13a…fdad09ae & 33bbe13a…fdad09ae & PASS \\
+\hline
+输入总额 & 289116 sat & 289116 sat & PASS \\
+\hline
+\rowcolor{SDUlight} 输出总额 & 288116 sat & 288116 sat & PASS \\
+\hline
+手续费 & 1000 sat & 1000 sat & PASS \\
+\hline
+\end{tabular}
+\caption{交易哈希与金额一致性验证}
+\end{table}
+
+\newpage
+\section{完整区块逐字节解析}
+
+\subsection{区块总体解析结果}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.31\textwidth}|>{\raggedright\arraybackslash}p{0.63\textwidth}|}
+\hline
+\rowcolor{SDUred!13}\bfseries 字段 & 解析值 \\
+\hline
+\rowcolor{SDUlight} 区块高度 & 144900 \\
+\hline
+区块哈希 & \texttt{\seqsplit{0000000000000000d3385bd54b4d2c69c1c7a362e4ca73565d10bd8b1c4911ca}} \\
+\hline
+\rowcolor{SDUlight} 完整区块大小 & 28330 字节 \\
+\hline
+区块头大小 & 80 字节 \\
+\hline
+\rowcolor{SDUlight} 交易数量 & 24 \\
+\hline
+实验交易索引 & 6 \\
+\hline
+\rowcolor{SDUlight} Coinbase TXID & \texttt{\seqsplit{516e23a921e1cb308eae938b323aee968cfcdb78bb3fd00ee821c53e3434500f}} \\
+\hline
+\end{tabular}
+\caption{完整区块总体解析结果}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.58\textheight,keepaspectratio]{14a_block_summary.png}
+  \caption{区块 RPC 摘要与实验交易位置}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.58\textheight,keepaspectratio]{14b_transaction_block_position.png}
+  \caption{实验交易在区块中的索引验证}
+\end{figure}
+
+\subsection{区块头逐字段解析}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.31\textwidth}|>{\raggedright\arraybackslash}p{0.63\textwidth}|}
+\hline
+\rowcolor{SDUred!13}\bfseries 字段 & 原始/解析值 \\
+\hline
+\rowcolor{SDUlight} Version & 553713664（0x21010000） \\
+\hline
+Previous Block Hash & \texttt{\seqsplit{0000000000f0e4591573021ff320a97f41771a94c09280bd1cf0dd49de2a6dcf}} \\
+\hline
+\rowcolor{SDUlight} Merkle Root & \texttt{\seqsplit{e7aa25877f785fb26b71d9283582cc7cdcec2e28d0387449085b500e8b966602}} \\
+\hline
+Timestamp & 1784547277（UTC 2026-07-20 11:34:37） \\
+\hline
+\rowcolor{SDUlight} nBits & 0x190228f4 \\
+\hline
+Nonce & 2907769867 \\
+\hline
+\end{tabular}
+\caption{本实验区块头字段}
+\end{table}
+
+区块解析程序对 block.hex 的前 80 字节按固定偏移读取，并对 Previous Block Hash 和 Merkle Root 执行显示字节序反转。随后读取第 81 字节的 CompactSize 交易数量并连续解析 24 笔交易。
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.58\textheight,keepaspectratio]{17e_block_header_bytes_1.png}
+  \caption{区块头前 40 字节逐位映射}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.58\textheight,keepaspectratio]{17f_block_header_bytes_2.png}
+  \caption{区块头后 40 字节逐位映射}
+\end{figure}
+
+\subsection{遍历全部交易并定位实验交易}
+
+解析器根据区块内 CompactSize 交易数量循环调用统一交易解析函数，兼容 Legacy 和 SegWit 序列化。24 笔交易均被完整消费，声明数量与实际解析数量相同。实验 TXID 在交易列表中首次出现于索引 6，与钱包 gettransaction 返回的 blockindex=6 一致。
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.58\textheight,keepaspectratio]{17a_block_parser_pass.png}
+  \caption{完整区块解析与全部一致性验证}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.58\textheight,keepaspectratio]{17b_coinbase_and_own_transaction.png}
+  \caption{Coinbase 与实验交易在区块交易列表中的记录}
+\end{figure}
+
+\subsection{Coinbase 交易解析}
+
+区块第 0 笔交易被识别为 Coinbase：输入 Previous TXID 为 32 字节全零，Previous VOUT 为 0xffffffff；scriptSig 首个数据项编码区块高度 144900，满足 BIP 34 的高度承诺形式。Coinbase 使用 SegWit 序列化，其 TXID 与 WTXID 不同。
+
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.31\textwidth}|>{\raggedright\arraybackslash}p{0.63\textwidth}|}
+\hline
+\rowcolor{SDUred!13}\bfseries 字段 & 解析结果 \\
+\hline
+\rowcolor{SDUlight} Coinbase TXID & \texttt{\seqsplit{516e23a921e1cb308eae938b323aee968cfcdb78bb3fd00ee821c53e3434500f}} \\
+\hline
+Coinbase WTXID & \texttt{\seqsplit{c84aa457369b787e07f454b9a1409dec5dcbb5b56bbdba032bc2dc6bb3973de9}} \\
+\hline
+\rowcolor{SDUlight} 区块高度 & 144900 \\
+\hline
+Previous TXID & 00…00（32 字节全零） \\
+\hline
+\rowcolor{SDUlight} Previous VOUT & 4294967295（0xffffffff） \\
+\hline
+奖励及手续费总输出 & 5000121268 sat（50.00121268 tBTC） \\
+\hline
+\rowcolor{SDUlight} Witness Commitment & \texttt{\seqsplit{9d3249e08c22b9fdeb520a1cb854099f775a72844ad38e703bb392f3f1292d5d}} \\
+\hline
+\end{tabular}
+\caption{Coinbase 交易关键字段}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.58\textheight,keepaspectratio]{17d_coinbase_details.png}
+  \caption{Coinbase 输入、输出与 Witness Commitment}
+\end{figure}
+
+\subsection{Merkle Root 重算}
+
+程序收集区块内 24 笔交易的 TXID 内部摘要，按交易顺序构造 Merkle Tree。每层相邻节点拼接后执行双 SHA-256；当层节点数为奇数时复制最后一个节点。最终计算得到：
+
+
+\begin{reportnote}{Merkle Root 重算结果}
+\texttt{Computed Merkle Root:}\\
+\texttt{\seqsplit{e7aa25877f785fb26b71d9283582cc7cdcec2e28d0387449085b500e8b966602}}\\[0.25em]
+\texttt{Header Merkle Root:}\\
+\texttt{\seqsplit{e7aa25877f785fb26b71d9283582cc7cdcec2e28d0387449085b500e8b966602}}
+\end{reportnote}
+
+两者完全一致，说明交易顺序、TXID 计算、奇数节点复制规则和字节序处理均正确。
+
+
+\subsection{区块哈希与 PoW 验证}
+
+程序对 80 字节原始区块头执行双 SHA-256 并反转摘要，计算得到区块哈希 \texttt{\seqsplit{0000000000000000d3385bd54b4d2c69c1c7a362e4ca73565d10bd8b1c4911ca}}，与 Bitcoin Core 返回值完全一致。
+
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.31\textwidth}|>{\raggedright\arraybackslash}p{0.63\textwidth}|}
+\hline
+\rowcolor{SDUred!13}\bfseries 项目 & 数值 \\
+\hline
+\rowcolor{SDUlight} nBits & 0x190228f4 \\
+\hline
+Exponent & 25（0x19） \\
+\hline
+\rowcolor{SDUlight} Coefficient & 0x0228f4 \\
+\hline
+Target & \texttt{\seqsplit{000000000000000228f400000000000000000000000000000000000000000000}} \\
+\hline
+\rowcolor{SDUlight} Block Hash Integer & \texttt{\seqsplit{5179103039228158743138619759259247215093589249595194020298}} \\
+\hline
+Target Integer & \texttt{\seqsplit{13558371173925735202110885735955572924770889698738874351616}} \\
+\hline
+\rowcolor{SDUlight} 比较结果 & Block Hash Integer $\leq$ Target Integer，PoW PASS \\
+\hline
+\end{tabular}
+\caption{nBits 解码与 PoW 验证}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\textwidth,height=0.48\textheight,keepaspectratio]{17c_merkle_pow_verification.png}
+  \caption{Merkle Root、区块哈希与 PoW 验证}
+\end{figure}
+
+\section{程序设计与输出文件}
+
+\subsection{程序模块划分}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.31\textwidth}|>{\raggedright\arraybackslash}p{0.63\textwidth}|}
+\hline
+\rowcolor{SDUred!13}\bfseries 文件 & 主要职责 \\
+\hline
+\rowcolor{SDUlight} bitcoin\_parser\_common.py & 通用 Reader/Recorder、CompactSize、交易解析、脚本反汇编、地址编码、Merkle 和 target 计算 \\
+\hline
+transaction\_parser.py & 读取 transaction.hex，生成字段报告、逐字节 CSV、脚本 CSV、TXID 和手续费验证 \\
+\hline
+\rowcolor{SDUlight} block\_parser.py & 读取 block.hex，解析区块头和全部交易，识别 Coinbase，验证 Merkle Root、区块哈希和 PoW \\
+\hline
+\end{tabular}
+\caption{Python 解析程序模块}
+\end{table}
+
+\subsection{安全性与健壮性设计}
+
+\begin{itemize}
+
+  \item 十六进制输入必须非空、长度为偶数且仅包含合法字符；
+
+  \item 所有多字节整数显式指定小端序；
+
+  \item 交易与区块解析完成后检查 consumed\_bytes 等于原始字节数；
+
+  \item 脚本反汇编采用 best-effort 策略，Coinbase 任意数据不会导致整块解析中断；
+
+  \item 结果与Bitcoin Core导出的TXID、区块哈希、手续费和Merkle Root交叉验证；
+
+  \item 输出 JSON 时排除内部原始字节字段，避免文件无限膨胀。
+
+\end{itemize}
+
+\subsection{主要输出文件}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.25\textwidth}|>{\raggedright\arraybackslash}p{0.52\textwidth}|}
+\hline
+\rowcolor{SDUred!13}\bfseries 类别 & 文件 & 用途 \\
+\hline
+\rowcolor{SDUlight} 交易 & transaction\_fields.txt & 字段偏移、原始 Hex、字节序和语义说明 \\
+\hline
+交易 & transaction\_byte\_map.csv & 225 行逐字节与逐位映射 \\
+\hline
+\rowcolor{SDUlight} 交易 & transaction\_scripts.csv & scriptSig/scriptPubKey 操作码与推栈数据 \\
+\hline
+交易 & transaction\_summary.json & 交易结构和验证结果 \\
+\hline
+\rowcolor{SDUlight} 区块 & block\_header.txt & 80 字节区块头及 PoW 结果 \\
+\hline
+区块 & block\_transactions.csv & 24 笔交易索引与属性 \\
+\hline
+\rowcolor{SDUlight} 区块 & block\_byte\_map.csv & 28330 行逐字节与逐位映射 \\
+\hline
+区块 & coinbase\_details.json & Coinbase 高度、输出与 Witness Commitment \\
+\hline
+\rowcolor{SDUlight} 验证 & verification.json & 区块哈希、Merkle Root、target、PoW 及交易定位结果 \\
+\hline
+\end{tabular}
+\caption{解析程序输出文件}
+\end{table}
+
+\section{实验结果汇总与分析}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.25\textwidth}|>{\raggedright\arraybackslash}p{0.52\textwidth}|}
+\hline
+\rowcolor{SDUred!13}\bfseries 验证项目 & 结果 & 结论 \\
+\hline
+\rowcolor{SDUlight} Testnet4 节点同步 & blocks=headers，IBD=false，txindex.synced=true & PASS \\
+\hline
+测试币 UTXO & 289116 sat，vout=0，spendable/solvable/safe=true & PASS \\
+\hline
+\rowcolor{SDUlight} 交易结构 & 1 输入、2 输出、Legacy P2PKH、225 字节 & PASS \\
+\hline
+交易金额 & 289116−288116=1000 sat & PASS \\
+\hline
+\rowcolor{SDUlight} TXID & 程序计算值与 Bitcoin Core 完全一致 & PASS \\
+\hline
+交易逐字节覆盖 & 225/225 字节；每字节含 8 位二进制 & PASS \\
+\hline
+\rowcolor{SDUlight} 完整区块解析 & 28330/28330 字节；24/24 笔交易 & PASS \\
+\hline
+实验交易定位 & 索引 6，与 blockindex 一致 & PASS \\
+\hline
+\rowcolor{SDUlight} Coinbase & 第 0 笔且唯一；高度 144900 & PASS \\
+\hline
+Merkle Root & 计算值与区块头完全一致 & PASS \\
+\hline
+\rowcolor{SDUlight} 区块哈希 & 计算值与节点返回值完全一致 & PASS \\
+\hline
+PoW & block\_hash\_integer $\leq$ target\_integer & PASS \\
+\hline
+\end{tabular}
+\caption{实验最终验证结果}
+\end{table}
+
+实验结果表明，Bitcoin 交易并非直接对账户余额进行加减，而是将旧 UTXO 整体消费并创建新 UTXO。输入通过数字签名和公钥证明花费权限，输出通过脚本定义未来花费条件。区块利用 Previous Block Hash 形成链式结构，使用 Merkle Root 承诺交易集合，并通过 PoW 将区块头哈希约束在目标值以下。
+
+
+本实验交易为 Legacy P2PKH，因此 scriptSig 可直接观察签名和公钥，且不含 Witness，TXID 与 WTXID 相同；同一区块中的 Coinbase 和其他交易包含 SegWit/Taproot 类型，说明完整区块解析器需要同时支持传统与现代交易格式。
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.58\textheight,keepaspectratio]{18_byte_coverage_verification.png}
+  \caption{交易和区块逐字节解析覆盖统计}
+\end{figure}
+
+\section{实验问题与解决方法}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.25\textwidth}|>{\raggedright\arraybackslash}p{0.52\textwidth}|}
+\hline
+\rowcolor{SDUred!13}\bfseries 问题 & 表现 & 解决方法 \\
+\hline
+\rowcolor{SDUlight} Testnet4.dev 水龙头异常 & 页面显示 Error fetching balance，提交失败，钱包无交易记录 & 保存失败证据；确认地址有效后改用 Coinfaucet，成功获得 0.00289116 tBTC \\
+\hline
+PowerShell JSON 引号丢失 & createrawtransaction 收到 [\{txid:...\}]，JSON 解析失败 & 将 JSON 内部双引号转义为 \textbackslash{}"，再传给 bitcoin-cli.exe \\
+\hline
+\rowcolor{SDUlight} PowerShell JSON 数组嵌套 & FundingUtxos.Count=1 但属性显示为空 & 使用 foreach 显式展开 ConvertFrom-Json 结果，再筛选目标 UTXO \\
+\hline
+if 与 else 分次执行 & 单独输入 else 被识别为未知命令 & 将 if \{...\} else \{...\} 作为同一完整语句一次性执行 \\
+\hline
+\rowcolor{SDUlight} 交易一段时间未确认 & confirmations=0 & 同时监控链高度、内存池状态和确认数；出块后确认数升至 4 \\
+\hline
+大小端容易混淆 & 原始哈希字节顺序与显示 TXID/Block Hash 相反 & 读取原始字节后，在显示 32 字节哈希时统一反转，并与 Core 结果交叉验证 \\
+\hline
+\rowcolor{SDUlight} Coinbase scriptSig 非标准脚本 & 严格脚本解析可能因任意矿工数据中断 & 采用 best-effort 反汇编：保留原始数据并标记截断，不中断完整区块解析 \\
+\hline
+\end{tabular}
+\caption{实验过程中的问题与解决方案}
+\end{table}
+
+上述问题均未导致测试币丢失或交易重复广播。实验在每个写操作前执行输入与状态检查，广播后固定使用 TXID 查询状态，并完整保存原始日志、Hex、JSON 与截图，从而保证数据可追溯和实验可重复。
+
+
+\section{实验总结}
+
+本实验完成了从“节点—钱包—UTXO—交易—区块—Merkle Tree—PoW”的完整 Bitcoin 数据链路。通过手工指定 UTXO、收款输出、找零输出和手续费，直观理解了交易不是账户余额修改，而是旧输出的消费与新输出的创建；通过解析 scriptSig 和 scriptPubKey，掌握了 P2PKH 中签名、公钥、公钥哈希和脚本操作码之间的配合关系。
+
+
+逐字节解析程序将抽象协议结构落实到真实二进制数据：交易 225 个字节和区块 28330 个字节均被完整映射，所有多字节整数、CompactSize、哈希字节序、脚本长度和 Witness 数据均按规则读取。TXID、手续费、交易数量、Coinbase 位置、Merkle Root、区块哈希和 PoW target 均通过独立计算与 Bitcoin Core 结果交叉验证。
+
+
+因此，本实验不仅完成了测试网交易发送和区块查询，更实现了对 Bitcoin 共识数据结构的底层复现。实验结果证明，所编写的解析器能够正确处理本区块中的 Legacy、SegWit 和 Taproot 输出，并为后续研究区块链取证、交易追踪和协议安全分析奠定基础。
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.58\textheight,keepaspectratio]{19_final_file_check.png}
+  \caption{实验核心文件完整性检查}
+\end{figure}
+
+\section*{参考文献}\phantomsection\addcontentsline{toc}{section}{参考文献}
+
+\begingroup\zihao{-5}\begin{spacing}{1.05}
+\begin{enumerate}[leftmargin=*,label={\textnormal{[\arabic*]}},itemsep=0pt,topsep=0.2em,parsep=0pt]
+  \item Satoshi Nakamoto. Bitcoin: A Peer-to-Peer Electronic Cash System, 2008.
+  \item Bitcoin Core. Bitcoin Core RPC Documentation, version 31.x.
+  \item Bitcoin Wiki. Protocol documentation: Transaction and Block serialization.
+  \item BIP 34. Block v2, Height in Coinbase.
+  \item BIP 141. Segregated Witness (Consensus layer).
+  \item BIP 94. Testnet4.
+  \item Pieter Wuille et al. Base58Check and Bech32/Bech32m address encoding specifications.
+\end{enumerate}
+\end{spacing}\endgroup
+
+\AppendixHeading{A}{成员及任务分工}
+
+\scriptsize
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.25\textwidth}|>{\raggedright\arraybackslash}p{0.52\textwidth}|}
+\hline
+\rowcolor{SDUred!13}\bfseries 成员 & 主要职责 & 具体工作内容 \\
+\hline
+\rowcolor{SDUlight} 成员 1（组长）\newline 姓名：孙增吉\newline 学号：202300460070 & 总体方案与实验集成 & 制定技术路线；部署并同步 Bitcoin Core Testnet4 全节点；配置 RPC 与 txindex；创建钱包和地址；领取测试币、筛选 UTXO；手工设计、构造、签名、验证并广播交易；统一管理原始数据、日志和目录；集成两个解析程序；组织最终结果复核与报告总审。 \\
+\hline
+成员 2\newline 姓名：王浩博\newline 学号：202322460131 & 交易解析与脚本分析 & 分析交易序列化格式、CompactSize 和字节序；实现/复核交易逐字节映射；解析 scriptSig、DER 签名、压缩公钥和 P2PKH scriptPubKey；计算 TXID/WTXID；核验输入、输出与手续费。 \\
+\hline
+\rowcolor{SDUlight} 成员 3\newline 姓名：衣洪顺\newline 学号：202322460128 & 区块解析与共识验证 & 解析完整区块及固定 80 字节区块头；遍历全部交易并定位实验交易；识别 Coinbase、区块高度和 Witness Commitment；重算 Merkle Root、区块哈希和 PoW target。 \\
+\hline
+成员 4\newline 姓名：邓方旭\newline 学号：202300460162 & 测试、证据整理与文档 & 整理操作命令、运行日志和截图；设计边界检查与一致性测试；核对输出文件完整性；汇总问题及解决过程；完成图表编号、参考文献、附录和报告排版。 \\
+\hline
+\caption{小组成员任务分工}
+\end{longtable}
+
+\AppendixHeading{B}{关键公开数据}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.31\textwidth}|>{\raggedright\arraybackslash}p{0.63\textwidth}|}
+\hline
+\rowcolor{SDUred!13}\bfseries 项目 & 数值 \\
+\hline
+\rowcolor{SDUlight} 资金地址 & \texttt{\seqsplit{moZzyzqauu3eE2jgjDUQSCE6rRCwfdsPid}} \\
+\hline
+水龙头 TXID & \texttt{\seqsplit{643ba4b55dd60cb6e3755bf37b2ddbee6cfbdad41a07ef97e97e7ba8328ccf2e}} \\
+\hline
+\rowcolor{SDUlight} 收款地址 & \texttt{\seqsplit{mnQbrbf1NYBfDXUTrRC29TrT7cVBTcEe7i}} \\
+\hline
+找零地址 & \texttt{\seqsplit{mqSPzDBnNAJKpPU8FeXjvHJ4GpJzqDK54F}} \\
+\hline
+\rowcolor{SDUlight} 实验 TXID & \texttt{\seqsplit{33bbe13a4927cc363a31294c6ad466e6393e24bd1ef284b67513ba95fdad09ae}} \\
+\hline
+区块高度 & 144900 \\
+\hline
+\rowcolor{SDUlight} 区块哈希 & \texttt{\seqsplit{0000000000000000d3385bd54b4d2c69c1c7a362e4ca73565d10bd8b1c4911ca}} \\
+\hline
+区块内交易索引 & 6 \\
+\hline
+\rowcolor{SDUlight} Coinbase TXID & \texttt{\seqsplit{516e23a921e1cb308eae938b323aee968cfcdb78bb3fd00ee821c53e3434500f}} \\
+\hline
+Merkle Root & \texttt{\seqsplit{e7aa25877f785fb26b71d9283582cc7cdcec2e28d0387449085b500e8b966602}} \\
+\hline
+\rowcolor{SDUlight} nBits / Nonce & 0x190228f4 / 2907769867 \\
+\hline
+\end{tabular}
+\caption{实验可公开验证的数据}
+\end{table}
+
+
+
+
+\AppendixHeading{C}{主要 RPC 命令}
+
+\begin{lstlisting}
+# 节点状态与索引
+bitcoin-cli -testnet4 -datadir=E:\BitcoinTestnet4 getblockchaininfo
+bitcoin-cli -testnet4 -datadir=E:\BitcoinTestnet4 getindexinfo txindex
+
+# 钱包和地址
+createwallet "hw1_sender"
+createwallet "hw1_receiver"
+getnewaddress "faucet-funding" "legacy"
+getrawchangeaddress "legacy"
+
+# 原始交易
+createrawtransaction <inputs> <outputs> 0 false
+signrawtransactionwithwallet <unsigned_hex>
+testmempoolaccept [<signed_hex>]
+sendrawtransaction <signed_hex>
+getrawtransaction <txid> 2 <blockhash>
+
+# 完整区块
+getblock <blockhash> 0
+getblock <blockhash> 1
+getblock <blockhash> 2
+\end{lstlisting}
+
+\AppendixHeading{D}{解析程序运行命令}
+
+\begin{lstlisting}
+cd E:\Blockchain_HW1
+
+python .\src\transaction_parser.py `
+  .\raw\transaction.hex `
+  --output-dir .\output `
+  --expected-txid-file .\raw\txid.txt `
+  --verbose2-json .\raw\transaction_verbose2.json `
+  --network testnet4
+
+python .\src\block_parser.py `
+  .\raw\block.hex `
+  --output-dir .\output `
+  --expected-blockhash-file .\raw\blockhash.txt `
+  --expected-txid-file .\raw\txid.txt `
+  --network testnet4
+\end{lstlisting}
+
+
+\AppendixHeading{E}{提交文件概览}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.31\textwidth}|>{\raggedright\arraybackslash}p{0.63\textwidth}|}
+\hline
+\rowcolor{SDUred!13}\bfseries 类别 & 文件 \\
+\hline
+\rowcolor{SDUlight} 实验报告 & 本 PDF 文档 \\
+\hline
+源代码 & bitcoin\_parser\_common.py、transaction\_parser.py、block\_parser.py \\
+\hline
+\rowcolor{SDUlight} 原始数据 & transaction.hex、block.hex、block\_header.hex \\
+\hline
+交易输出 & transaction\_fields.txt、transaction\_byte\_map.csv、transaction\_scripts.csv、transaction\_summary.json \\
+\hline
+\rowcolor{SDUlight} 区块输出 & block\_header.txt、block\_transactions.csv、block\_byte\_map.csv、coinbase\_details.json、verification.json \\
+\hline
+操作证据 & 节点同步、地址、水龙头、签名广播、确认、解析 PASS 等截图 \\
+\hline
+\end{tabular}
+\caption{提交文件概览}
+\end{table}
+
+\end{document}

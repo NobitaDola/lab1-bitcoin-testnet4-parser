@@ -1,0 +1,7 @@
+﻿Transaction ID: 33bbe13a4927cc363a31294c6ad466e6393e24bd1ef284b67513ba95fdad09ae
+Input total: 289116 sat
+Output total: 288116 sat
+Calculated fee: 1000 sat
+Bitcoin Core fee: 1000 sat
+Expected fee: 1000 sat
+Result: PASS
