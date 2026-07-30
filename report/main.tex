@@ -50,7 +50,7 @@
   urlcolor=SDUred,
   citecolor=SDUred,
   pdfauthor={孙增吉、王浩博、衣洪顺、邓方旭},
-  pdftitle={Bitcoin Testnet4 交易构造、逐字节解析与区块 PoW 验证},
+  pdftitle={Bitcoin Testnet4 交易构造、交易逐比特与区块逐字节解析},
   pdfsubject={网络安全创新创业课课程作业一实验报告}
 }
 \urlstyle{same}
@@ -200,7 +200,7 @@
 \vspace{0.25cm}
 
 {\heiti\zihao{1}\bfseries Bitcoin Testnet4 交易构造、}\\[0.45cm]
-{\heiti\zihao{1}\bfseries 逐字节解析与区块 PoW 验证}\\[0.75cm]
+{\heiti\zihao{1}\bfseries 交易逐比特与区块逐字节解析}\\[0.75cm]
 {\kaishu\zihao{3}\color{SDUdark} 课程作业一实验报告}
 
 \vspace{1.15cm}
@@ -239,7 +239,7 @@
 
 \subsection{课程作业要求}
 
-课程作业要求将 Bitcoin 的区块链、区块、交易、输入、输出、锁定脚本、解锁脚本以及工作量证明机制串联起来，完成一次真实的测试网交易，并将交易与完整区块的原始序列化数据解析到字节乃至比特级。任务强调“Put All Things Together”：不仅要观察区块浏览器或调用现成接口，还要保存原始数据并通过脚本逐字节解释其结构。
+课程作业要求将 Bitcoin 的区块链、区块、交易、输入、输出、锁定脚本、解锁脚本以及工作量证明机制串联起来，完成一次真实的测试网交易，将该交易解析到每一个 bit，并对完整区块的每一个 byte 进行计算和分析。任务强调“Put All Things Together”：不仅要观察区块浏览器或调用现成接口，还要保存原始数据并通过脚本解释每个底层数据单元的结构。
 
 \begin{figure}[H]
   \centering
@@ -259,7 +259,7 @@
 
   \item 手工构造、签名、验证并广播一笔测试网交易，保存 TXID、原始交易 Hex 和确认区块信息；
 
-  \item 逐字段、逐字节解析交易 Version、输入、输出、scriptSig、scriptPubKey、Sequence 和 Locktime；
+  \item 逐字段、逐字节并逐 bit 解析交易 Version、输入、输出、scriptSig、scriptPubKey、Sequence 和 Locktime；
 
   \item 获取完整原始区块，解析固定 80 字节区块头、交易数量、Coinbase 和全部普通交易；
 
@@ -286,7 +286,7 @@
 \hline
 阶段 4：链上确认 & 监控内存池与确认数，获取区块哈希及完整原始区块 & block.hex、block\_header.hex、区块元数据 \\
 \hline
-\rowcolor{SDUlight} 阶段 5：底层解析 & 逐字节解析交易与区块，验证哈希、Merkle Root 和 PoW & CSV、JSON、PASS 日志、实验结论 \\
+\rowcolor{SDUlight} 阶段 5：底层解析 & 交易逐 bit、区块逐字节解析，验证哈希、Merkle Root 和 PoW & CSV、JSON、PASS 日志、实验结论 \\
 \hline
 \end{tabular}
 \caption{实验总体实施流程}
@@ -682,11 +682,11 @@ d74ce4a8e05c9878257c5c0000000000fdffffff03105e5f000000000016001403a11ef572d484a9
   \caption{完整原始区块十六进制数据开头}
 \end{figure}
 
-\section{原始交易逐字节解析}
+\section{原始交易逐字段、逐字节与逐 bit 解析}
 
 \subsection{解析器设计}
 
-交易解析器读取 transaction.hex，将字节流封装为带偏移的 Reader。所有 read、read\_uint\_le 和 read\_varint 操作均向 ParseRecorder 写入字段记录，并为每一个被消费的字节保存偏移、Hex、8 位二进制、字段名称、字段内索引、字节序和语义。脚本解析器进一步识别直接推栈、OP\_PUSHDATA1/2/4 以及常见 Script 操作码。
+交易解析器读取 transaction.hex，将字节流封装为带偏移的 Reader。所有 read、read\_uint\_le 和 read\_varint 操作均向 ParseRecorder 写入字段记录，并为每一个被消费的字节保存偏移、Hex、字段名称、字段内索引、字节序和语义。在此基础上，iter\_bit\_rows 再将每个字节显式展开为 8 条独立 bit 记录；脚本解析器进一步识别直接推栈、OP\_PUSHDATA1/2/4、DER Sequence/R/S/SIGHASH、公钥格式以及常见 Script 操作码。
 
 
 \begin{lstlisting}
@@ -776,14 +776,53 @@ Size / VSize / Weight & 225 B / 225 vB / 900 WU \\
 \caption{实验交易字段级逐字节解析}
 \end{table}
 
-交易解析程序共生成 225 行字节映射，偏移范围为 0～224，不存在缺失或重复偏移。每一行同时记录 8 位二进制表示，因此不仅完成字段级解析，也覆盖了“parse the tx data down to every bit”的要求。
+交易解析程序首先生成 225 行字节映射，偏移范围为 0～224，不存在缺失或重复偏移；随后将每个字节按 MSB→LSB 顺序展开为 8 条记录，生成 \texttt{transaction\_bit\_map.csv}。最终得到 $225\times8=1800$ 行，global\_bit\_offset 从 0 连续到 1799，每一位均有唯一记录。程序还把每 8 行重新拼接并与原始 byte\_hex 比较，全部一致，因此这里不是仅展示一个 8 位字符串，而是真正形成了可逐行检查的 bit 级数据集。
 
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.96\textwidth,height=0.58\textheight,keepaspectratio]{16b_transaction_byte_map.png}
-  \caption{交易逐字节与逐位映射}
+  \caption{交易逐字节映射（独立逐 bit 文件由程序同步生成）}
 \end{figure}
+
+\subsection{逐 bit 映射约定与覆盖证明}
+
+bit 本身不存在“小端排列”；小端序描述的是多字节字段中各字节的顺序。因此本实验先按交易在线路中的字节顺序编号，再在单个字节内按最高有效位到最低有效位展开。global\_bit\_offset 的计算为：
+
+\[
+\mathrm{global\_bit\_offset}=8\times\mathrm{byte\_offset}+\mathrm{bit\_index\_msb}
+\]
+
+其中 bit\_index\_msb=0 对应掩码 0x80，bit\_position\_lsb=0 对应掩码 0x01。以交易首字节 0x02 为例，其 8 位为 00000010：
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+\rowcolor{SDUred!13}\bfseries 全局 bit 偏移 & 字节偏移 & byte & bit\_index\_msb & bit\_position\_lsb & bit 值 \\
+\hline
+\rowcolor{SDUlight} 0 & 0 & 02 & 0 & 7 & 0 \\
+\hline
+1 & 0 & 02 & 1 & 6 & 0 \\
+\hline
+\rowcolor{SDUlight} 2 & 0 & 02 & 2 & 5 & 0 \\
+\hline
+3 & 0 & 02 & 3 & 4 & 0 \\
+\hline
+\rowcolor{SDUlight} 4 & 0 & 02 & 4 & 3 & 0 \\
+\hline
+5 & 0 & 02 & 5 & 2 & 0 \\
+\hline
+\rowcolor{SDUlight} 6 & 0 & 02 & 6 & 1 & 1 \\
+\hline
+7 & 0 & 02 & 7 & 0 & 0 \\
+\hline
+\end{tabular}
+\caption{交易首字节 0x02 的 8 条独立 bit 记录}
+\end{table}
+
+CSV 的每行还继承 field、byte\_index\_in\_field、field\_length、endian、field\_value 和 explanation，从而可从任意 bit 反查所属字节、协议字段和字段语义。自动测试同时验证 1800 个偏移连续唯一，并从 bit 记录无损重构全部 225 个原始字节。
 
 \subsection{输入与 scriptSig 解析}
 
@@ -804,6 +843,33 @@ Size / VSize / Weight & 225 B / 225 vB / 900 WU \\
 \end{tabular}
 \caption{scriptSig 推栈结构}
 \end{table}
+
+解析器没有停留在“这是一个 DER 签名”的标签层面，而是继续检查严格 DER 长度、正整数最小编码并拆出 R、S 与最后的哈希类型字节：
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.20\textwidth}|>{\raggedright\arraybackslash}p{0.74\textwidth}|}
+\hline
+\rowcolor{SDUred!13}\bfseries 组件 & 解析结果 \\
+\hline
+\rowcolor{SDUlight} DER Sequence & Tag=0x30；payload length=68；实际长度一致 \\
+\hline
+R & INTEGER Tag=0x02；32 字节；\texttt{\seqsplit{1e33bb7e48d926fdb3737346a48884255f0471d1238cf882c5aa6fc44c6914be}} \\
+\hline
+\rowcolor{SDUlight} S & INTEGER Tag=0x02；32 字节；\texttt{\seqsplit{4f866f0482b7c765fa863d1ad78b170d31c07f505c236bfb63e6184c92c540e4}} \\
+\hline
+编码检查 & R、S 均为正数最小编码；S 不大于 secp256k1 阶的一半，满足 Low-S \\
+\hline
+\rowcolor{SDUlight} SIGHASH & 0x01，即 SIGHASH\_ALL \\
+\hline
+公钥 & 33 字节压缩公钥；前缀 0x02；\texttt{\seqsplit{02ada95393a40d9f6fddda8dcd7d08091a284e1b75ccc92a77edd807777a101329}} \\
+\hline
+\end{tabular}
+\caption{P2PKH scriptSig 的 DER R/S、SIGHASH 与公钥细分}
+\end{table}
+
+程序将上述结果保存为 \texttt{transaction\_signature\_details.json}，并对非最小 DER 整数设置了拒绝测试。这里的 DER 检查验证序列化结构；签名的密码学有效性则由 testmempoolaccept、节点脚本执行和最终区块确认共同证明。
 
 \begin{figure}[H]
   \centering
@@ -928,13 +994,13 @@ Nonce & 2907769867 \\
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.96\textwidth,height=0.58\textheight,keepaspectratio]{17e_block_header_bytes_1.png}
-  \caption{区块头前 40 字节逐位映射}
+  \caption{区块头前 40 字节映射（每行附 8 位表示）}
 \end{figure}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.96\textwidth,height=0.58\textheight,keepaspectratio]{17f_block_header_bytes_2.png}
-  \caption{区块头后 40 字节逐位映射}
+  \caption{区块头后 40 字节映射（每行附 8 位表示）}
 \end{figure}
 
 \subsection{遍历全部交易并定位实验交易}
@@ -1052,11 +1118,13 @@ Target Integer & \texttt{\seqsplit{135583711739257352021108857359555729247708896
 \hline
 \rowcolor{SDUred!13}\bfseries 文件 & 主要职责 \\
 \hline
-\rowcolor{SDUlight} bitcoin\_parser\_common.py & 通用 Reader/Recorder、CompactSize、交易解析、脚本反汇编、地址编码、Merkle 和 target 计算 \\
+\rowcolor{SDUlight} bitcoin\_parser\_common.py & 通用 Reader/Recorder、逐 bit 展开、DER R/S 解析、CompactSize、交易解析、地址编码、Merkle 和 target 计算 \\
 \hline
-transaction\_parser.py & 读取 transaction.hex，生成字段报告、逐字节 CSV、脚本 CSV、TXID 和手续费验证 \\
+transaction\_parser.py & 读取 transaction.hex，生成字段、逐字节、1800 行逐 bit、DER 细分及 TXID/手续费验证 \\
 \hline
 \rowcolor{SDUlight} block\_parser.py & 读取 block.hex，解析区块头和全部交易，识别 Coinbase，验证 Merkle Root、区块哈希和 PoW \\
+\hline
+tests/test\_parser.py & 验证 1800 个 bit 偏移及字节重构、DER 细分和非最小整数拒绝 \\
 \hline
 \end{tabular}
 \caption{Python 解析程序模块}
@@ -1071,6 +1139,10 @@ transaction\_parser.py & 读取 transaction.hex，生成字段报告、逐字节
   \item 所有多字节整数显式指定小端序；
 
   \item 交易与区块解析完成后检查 consumed\_bytes 等于原始字节数；
+
+  \item 逐 bit 映射检查 1800 个全局偏移连续唯一，并从每 8 位重构原始字节；
+
+  \item DER 解析检查 Sequence 长度、R/S 正整数最小编码、Low-S、SIGHASH 和公钥格式；
 
   \item 脚本反汇编采用 best-effort 策略，Coinbase 任意数据不会导致整块解析中断；
 
@@ -1091,7 +1163,11 @@ transaction\_parser.py & 读取 transaction.hex，生成字段报告、逐字节
 \hline
 \rowcolor{SDUlight} 交易 & transaction\_fields.txt & 字段偏移、原始 Hex、字节序和语义说明 \\
 \hline
-交易 & transaction\_byte\_map.csv & 225 行逐字节与逐位映射 \\
+交易 & transaction\_byte\_map.csv & 225 行逐字节映射 \\
+\hline
+\rowcolor{SDUlight} 交易 & transaction\_bit\_map.csv & 1800 行独立 bit 映射，偏移 0～1799 \\
+\hline
+交易 & transaction\_\allowbreak signature\_\allowbreak details.json & DER Sequence、R、S、Low-S、SIGHASH 与公钥 \\
 \hline
 \rowcolor{SDUlight} 交易 & transaction\_scripts.csv & scriptSig/scriptPubKey 操作码与推栈数据 \\
 \hline
@@ -1101,7 +1177,7 @@ transaction\_parser.py & 读取 transaction.hex，生成字段报告、逐字节
 \hline
 区块 & block\_transactions.csv & 24 笔交易索引与属性 \\
 \hline
-\rowcolor{SDUlight} 区块 & block\_byte\_map.csv & 28330 行逐字节与逐位映射 \\
+\rowcolor{SDUlight} 区块 & block\_byte\_map.csv & 28330 行逐字节映射，每行附 8 位表示 \\
 \hline
 区块 & coinbase\_details.json & Coinbase 高度、输出与 Witness Commitment \\
 \hline
@@ -1111,6 +1187,7 @@ transaction\_parser.py & 读取 transaction.hex，生成字段报告、逐字节
 \caption{解析程序输出文件}
 \end{table}
 
+\newpage
 \section{实验结果汇总与分析}
 
 \begin{table}[H]
@@ -1130,9 +1207,11 @@ transaction\_parser.py & 读取 transaction.hex，生成字段报告、逐字节
 \hline
 \rowcolor{SDUlight} TXID & 程序计算值与 Bitcoin Core 完全一致 & PASS \\
 \hline
-交易逐字节覆盖 & 225/225 字节；每字节含 8 位二进制 & PASS \\
+交易逐 bit 覆盖 & 1800/1800 bit；独立偏移 0～1799；可重构 225/225 字节 & PASS \\
 \hline
-\rowcolor{SDUlight} 完整区块解析 & 28330/28330 字节；24/24 笔交易 & PASS \\
+\rowcolor{SDUlight} DER 与公钥 & R/S 严格 DER、Low-S、SIGHASH\_ALL、33 字节压缩公钥 & PASS \\
+\hline
+完整区块解析 & 28330/28330 字节；24/24 笔交易 & PASS \\
 \hline
 实验交易定位 & 索引 6，与 blockindex 一致 & PASS \\
 \hline
@@ -1157,7 +1236,7 @@ PoW & block\_hash\_integer $\leq$ target\_integer & PASS \\
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.96\textwidth,height=0.58\textheight,keepaspectratio]{18_byte_coverage_verification.png}
-  \caption{交易和区块逐字节解析覆盖统计}
+  \caption{交易逐 bit 与区块逐字节解析覆盖统计}
 \end{figure}
 
 \section{实验问题与解决方法}
@@ -1195,7 +1274,7 @@ if 与 else 分次执行 & 单独输入 else 被识别为未知命令 & 将 if \
 本实验完成了从“节点—钱包—UTXO—交易—区块—Merkle Tree—PoW”的完整 Bitcoin 数据链路。通过手工指定 UTXO、收款输出、找零输出和手续费，直观理解了交易不是账户余额修改，而是旧输出的消费与新输出的创建；通过解析 scriptSig 和 scriptPubKey，掌握了 P2PKH 中签名、公钥、公钥哈希和脚本操作码之间的配合关系。
 
 
-逐字节解析程序将抽象协议结构落实到真实二进制数据：交易 225 个字节和区块 28330 个字节均被完整映射，所有多字节整数、CompactSize、哈希字节序、脚本长度和 Witness 数据均按规则读取。TXID、手续费、交易数量、Coinbase 位置、Merkle Root、区块哈希和 PoW target 均通过独立计算与 Bitcoin Core 结果交叉验证。
+底层解析程序将抽象协议结构落实到真实二进制数据：交易 225 个字节被进一步展开为 1800 条独立 bit 记录，区块 28330 个字节全部完成字段映射；所有多字节整数、CompactSize、哈希字节序、脚本长度和 Witness 数据均按规则读取。scriptSig 的 DER Sequence、R、S、Low-S、SIGHASH 和压缩公钥得到结构化拆解。TXID、手续费、交易数量、Coinbase 位置、Merkle Root、区块哈希和 PoW target 均通过独立计算与 Bitcoin Core 结果交叉验证。
 
 
 因此，本实验不仅完成了测试网交易发送和区块查询，更实现了对 Bitcoin 共识数据结构的底层复现。实验结果证明，所编写的解析器能够正确处理本区块中的 Legacy、SegWit 和 Taproot 输出，并为后续研究区块链取证、交易追踪和协议安全分析奠定基础。
@@ -1230,7 +1309,7 @@ if 与 else 分次执行 & 单独输入 else 被识别为未知命令 & 将 if \
 \hline
 \rowcolor{SDUlight} 成员 1（组长）\newline 姓名：孙增吉\newline 学号：202300460070 & 总体方案与实验集成 & 制定技术路线；部署并同步 Bitcoin Core Testnet4 全节点；配置 RPC 与 txindex；创建钱包和地址；领取测试币、筛选 UTXO；手工设计、构造、签名、验证并广播交易；统一管理原始数据、日志和目录；集成两个解析程序；组织最终结果复核与报告总审。 \\
 \hline
-成员 2\newline 姓名：王浩博\newline 学号：202322460131 & 交易解析与脚本分析 & 分析交易序列化格式、CompactSize 和字节序；实现/复核交易逐字节映射；解析 scriptSig、DER 签名、压缩公钥和 P2PKH scriptPubKey；计算 TXID/WTXID；核验输入、输出与手续费。 \\
+成员 2\newline 姓名：王浩博\newline 学号：202322460131 & 交易解析与脚本分析 & 分析交易序列化格式、CompactSize 和字节序；实现/复核交易逐字节与逐 bit 映射；拆解 scriptSig 的 DER Sequence、R、S、SIGHASH 与压缩公钥；分析 P2PKH scriptPubKey；计算 TXID/WTXID；核验输入、输出与手续费。 \\
 \hline
 \rowcolor{SDUlight} 成员 3\newline 姓名：衣洪顺\newline 学号：202322460128 & 区块解析与共识验证 & 解析完整区块及固定 80 字节区块头；遍历全部交易并定位实验交易；识别 Coinbase、区块高度和 Witness Commitment；重算 Merkle Root、区块哈希和 PoW target。 \\
 \hline
@@ -1339,11 +1418,11 @@ python .\src\block_parser.py `
 \hline
 \rowcolor{SDUlight} 原始数据 & transaction.hex、block.hex、block\_header.hex \\
 \hline
-交易输出 & transaction\_fields.txt、transaction\_byte\_map.csv、transaction\_scripts.csv、transaction\_summary.json \\
+交易输出 & transaction\_fields.txt、transaction\_byte\_map.csv、transaction\_bit\_map.csv、transaction\_signature\_details.json、transaction\_scripts.csv、transaction\_summary.json \\
 \hline
 \rowcolor{SDUlight} 区块输出 & block\_header.txt、block\_transactions.csv、block\_byte\_map.csv、coinbase\_details.json、verification.json \\
 \hline
-操作证据 & 节点同步、地址、水龙头、签名广播、确认、解析 PASS 等截图 \\
+操作证据 & 节点同步、地址、水龙头、签名广播、确认、解析 PASS 截图及 bit/DER 验证日志 \\
 \hline
 \end{tabular}
 \caption{提交文件概览}

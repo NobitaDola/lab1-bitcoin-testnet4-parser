@@ -1,4 +1,4 @@
-BITCOIN TRANSACTION BYTE-LEVEL PARSE
+BITCOIN TRANSACTION FIELD / BYTE / BIT-LEVEL PARSE
 ========================================================================
 TXID: 33bbe13a4927cc363a31294c6ad466e6393e24bd1ef284b67513ba95fdad09ae
 WTXID: 33bbe13a4927cc363a31294c6ad466e6393e24bd1ef284b67513ba95fdad09ae
@@ -12,6 +12,7 @@ Base size: 225 bytes
 Witness size: 0 bytes
 Weight: 900
 Virtual size: 225 vB
+Mapped bits: 1800
 
 FIELDS
 ------------------------------------------------------------------------
@@ -151,6 +152,14 @@ Input #0
   scriptSig asm: 304402201e33bb7e48d926fdb3737346a48884255f0471d1238cf882c5aa6fc44c6914be02204f866f0482b7c765fa863d1ad78b170d31c07f505c236bfb63e6184c92c540e401 02ada95393a40d9f6fddda8dcd7d08091a284e1b75ccc92a77edd807777a101329
   Sequence: 4294967295
   Witness items: 0
+
+  P2PKH scriptSig analysis:
+    DER valid: True
+    R (32 bytes): 1e33bb7e48d926fdb3737346a48884255f0471d1238cf882c5aa6fc44c6914be
+    S (32 bytes): 4f866f0482b7c765fa863d1ad78b170d31c07f505c236bfb63e6184c92c540e4
+    Low-S: True
+    Sighash: 0x01 (SIGHASH_ALL)
+    Public key: compressed, 33 bytes
 
 OUTPUTS
 ------------------------------------------------------------------------

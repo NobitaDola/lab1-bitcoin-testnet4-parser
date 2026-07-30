@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Parse a raw Bitcoin transaction down to every byte and script operation."""
+"""Parse a raw Bitcoin transaction down to every individual bit."""
 
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ def load_verbose2(path: Path | None) -> dict[str, Any] | None:
 
 def write_fields(path: Path, recorder: ParseRecorder, summary: dict[str, Any]) -> None:
     lines = [
-        "BITCOIN TRANSACTION BYTE-LEVEL PARSE",
+        "BITCOIN TRANSACTION FIELD / BYTE / BIT-LEVEL PARSE",
         "=" * 72,
         f"TXID: {summary['txid']}",
         f"WTXID: {summary['wtxid']}",
@@ -53,6 +53,7 @@ def write_fields(path: Path, recorder: ParseRecorder, summary: dict[str, Any]) -
         f"Witness size: {summary['witness_size']} bytes",
         f"Weight: {summary['weight']}",
         f"Virtual size: {summary['vsize']} vB",
+        f"Mapped bits: {summary['verification']['mapped_bit_count']}",
         "",
         "FIELDS",
         "-" * 72,
@@ -79,6 +80,19 @@ def write_fields(path: Path, recorder: ParseRecorder, summary: dict[str, Any]) -
             f"  Witness items: {len(tx_input['witness'])}",
             "",
         ])
+        analysis = tx_input.get("script_sig_analysis")
+        if analysis:
+            der = analysis["der_signature"]
+            lines.extend([
+                "  P2PKH scriptSig analysis:",
+                f"    DER valid: {der['strict_der_valid']}",
+                f"    R ({der.get('r_length', 0)} bytes): {der.get('r_hex', '')}",
+                f"    S ({der.get('s_length', 0)} bytes): {der.get('s_hex', '')}",
+                f"    Low-S: {der.get('s_is_low', False)}",
+                f"    Sighash: 0x{der['sighash_type_hex']} ({der['sighash_type_name']})",
+                f"    Public key: {analysis['public_key_format']}, {analysis['public_key_length']} bytes",
+                "",
+            ])
     lines.extend(["OUTPUTS", "-" * 72])
     for output in summary["outputs"]:
         lines.extend([
@@ -115,6 +129,27 @@ def main() -> int:
     reader = Reader(raw, recorder)
     tx = parse_transaction(reader, network=args.network)
 
+    bit_rows = list(recorder.iter_bit_rows(len(raw)))
+    bit_mapping_complete = (
+        len(bit_rows) == len(raw) * 8
+        and all(row["global_bit_offset"] == index for index, row in enumerate(bit_rows))
+        and all(
+            "".join(str(item["bit_value"]) for item in bit_rows[offset * 8:(offset + 1) * 8])
+            == recorder.byte_rows[offset]["bits"]
+            for offset in range(len(raw))
+        )
+    )
+    signature_details = [
+        {"input_index": tx_input["index"], **tx_input["script_sig_analysis"]}
+        for tx_input in tx["inputs"]
+        if tx_input.get("script_sig_analysis") is not None
+    ]
+    der_signatures_valid = all(
+        item["der_signature"]["strict_der_valid"]
+        and item["public_key_format"] in ("compressed", "uncompressed")
+        for item in signature_details
+    )
+
     all_bytes_consumed = reader.pos == len(raw)
     expected_txid = read_optional_text(expected_txid_file).lower()
     txid_matches = not expected_txid or tx["txid"].lower() == expected_txid
@@ -130,6 +165,11 @@ def main() -> int:
         "output_count": tx["output_count"],
         "size_equals_raw_length": tx["size"] == len(raw),
         "non_segwit_txid_equals_wtxid": True if tx["segwit"] else tx["txid"] == tx["wtxid"],
+        "mapped_bit_count": len(bit_rows),
+        "expected_bit_count": len(raw) * 8,
+        "bit_mapping_complete": bit_mapping_complete,
+        "p2pkh_script_sig_count": len(signature_details),
+        "all_recognized_der_signatures_valid": der_signatures_valid,
     }
 
     verbose2 = load_verbose2(args.verbose2_json)
@@ -155,6 +195,9 @@ def main() -> int:
     (output_dir / "transaction_summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
     )
+    (output_dir / "transaction_signature_details.json").write_text(
+        json.dumps(signature_details, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     write_fields(output_dir / "transaction_fields.txt", recorder, summary)
 
     with (output_dir / "transaction_byte_map.csv").open("w", newline="", encoding="utf-8-sig") as handle:
@@ -166,6 +209,17 @@ def main() -> int:
         writer.writeheader()
         for offset in range(len(raw)):
             writer.writerow(recorder.byte_rows[offset])
+
+    with (output_dir / "transaction_bit_map.csv").open("w", newline="", encoding="utf-8-sig") as handle:
+        fieldnames = [
+            "global_bit_offset", "global_bit_offset_hex", "byte_offset_dec",
+            "byte_offset_hex", "byte_hex", "bit_index_msb", "bit_position_lsb",
+            "bit_value", "field", "byte_index_in_field", "field_length",
+            "endian", "field_value", "explanation",
+        ]
+        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(bit_rows)
 
     with (output_dir / "transaction_scripts.csv").open("w", newline="", encoding="utf-8-sig") as handle:
         fieldnames = [
@@ -188,10 +242,14 @@ def main() -> int:
         f"Inputs                  : {tx['input_count']}",
         f"Outputs                 : {tx['output_count']}",
         f"Size / vsize / weight   : {tx['size']} / {tx['vsize']} / {tx['weight']}",
+        f"Mapped bits             : {len(bit_rows)} / {len(raw) * 8}",
         f"[{'PASS' if all_bytes_consumed else 'FAIL'}] Parsed all transaction bytes",
         f"[{'PASS' if txid_matches else 'FAIL'}] Computed TXID matches expected TXID",
         f"[{'PASS' if verification['size_equals_raw_length'] else 'FAIL'}] Decoded size matches raw length",
         f"[{'PASS' if verification['non_segwit_txid_equals_wtxid'] else 'FAIL'}] TXID/WTXID relationship is correct",
+        f"[{'PASS' if bit_mapping_complete else 'FAIL'}] Every transaction bit is mapped exactly once",
+        f"P2PKH DER signatures    : {len(signature_details)}",
+        f"[{'PASS' if der_signatures_valid else 'FAIL'}] Recognized DER signatures and public keys are structurally valid",
     ]
     if verbose2 is not None:
         lines.extend([
@@ -216,6 +274,8 @@ def main() -> int:
         txid_matches,
         verification["size_equals_raw_length"],
         verification["non_segwit_txid_equals_wtxid"],
+        bit_mapping_complete,
+        der_signatures_valid,
         verification.get("fee_matches_bitcoin_core", True),
     ]
     return 0 if all(checks) else 1
