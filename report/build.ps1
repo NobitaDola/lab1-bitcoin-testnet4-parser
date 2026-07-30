@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Stop'
 
 $projectDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $buildDir = Join-Path $env:TEMP 'bitcoin_testnet4_report_build'
@@ -31,7 +31,8 @@ finally {
 }
 
 $output = Join-Path $projectDir 'report.pdf'
+$localizedName = 'Bitcoin_Testnet4_' + ([char]0x5B9E) + ([char]0x9A8C) + ([char]0x62A5) + ([char]0x544A) + '.pdf'
+$localizedOutput = Join-Path $projectDir $localizedName
 Copy-Item -LiteralPath (Join-Path $buildDir 'main.pdf') -Destination $output -Force
+Copy-Item -LiteralPath (Join-Path $buildDir 'main.pdf') -Destination $localizedOutput -Force
 Write-Host "Build complete: $output"
-
-

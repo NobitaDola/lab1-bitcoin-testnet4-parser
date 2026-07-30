@@ -1,0 +1,26 @@
+BIT-LEVEL AND DER VERIFICATION
+==============================
+Transaction bytes: 225
+Expected bits: 1800
+Mapped bit rows: 1800
+Unique global bit offsets: 1800
+Offset range: 0-1799
+Reconstructed bytes matching raw transaction: 225/225
+[PASS] Every transaction bit is mapped exactly once
+
+P2PKH scriptSig signatures found: 1
+DER sequence tag: 0x30
+DER sequence payload length: 68
+R length: 32 bytes
+R: 1e33bb7e48d926fdb3737346a48884255f0471d1238cf882c5aa6fc44c6914be
+S length: 32 bytes
+S: 4f866f0482b7c765fa863d1ad78b170d31c07f505c236bfb63e6184c92c540e4
+Low-S: true
+Sighash type: 0x01 (SIGHASH_ALL)
+Public key: compressed, 33 bytes, prefix 0x02
+[PASS] Recognized DER signatures and public keys are structurally valid
+
+Automated tests: 3 passed
+- continuous and unique bit offsets plus byte reconstruction
+- full known P2PKH DER signature decomposition
+- rejection of a non-minimal DER integer

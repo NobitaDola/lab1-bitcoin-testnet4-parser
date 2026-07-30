@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Common Bitcoin transaction/block parsing helpers.
 
-Standard-library only. Supports legacy and SegWit transactions, byte-level maps,
-common script templates, TXID/WTXID calculation, Merkle roots, and PoW targets.
+Standard-library only. Supports legacy and SegWit transactions, byte/bit-level
+maps, DER signature analysis, common script templates, TXID/WTXID calculation,
+Merkle roots, and PoW targets.
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ from dataclasses import dataclass
 from typing import Any, Iterable
 
 SATOSHIS_PER_BTC = 100_000_000
+SECP256K1_ORDER = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
 
 
 def hash256(data: bytes) -> bytes:
@@ -87,6 +89,42 @@ class ParseRecorder:
 
     def add_script_ops(self, rows: Iterable[dict[str, Any]]) -> None:
         self.script_ops.extend(rows)
+
+    def iter_bit_rows(self, total_bytes: int | None = None) -> Iterable[dict[str, Any]]:
+        """Yield one auditable row for every serialized bit.
+
+        Global bit offsets advance in wire byte order. Within each byte, rows are
+        emitted from the most-significant bit (index 0) to the least-significant
+        bit (index 7). Multi-byte integer endianness remains a byte-order concern
+        and is retained in the ``endian`` column.
+        """
+        if total_bytes is None:
+            total_bytes = max(self.byte_rows, default=-1) + 1
+        for byte_offset in range(total_bytes):
+            if byte_offset not in self.byte_rows:
+                raise ValueError(f"No byte-map record at offset {byte_offset}.")
+            byte_row = self.byte_rows[byte_offset]
+            bits = str(byte_row["bits"])
+            if len(bits) != 8 or any(bit not in "01" for bit in bits):
+                raise ValueError(f"Invalid bit string at byte offset {byte_offset}: {bits!r}")
+            for bit_index_msb, bit_value in enumerate(bits):
+                global_bit_offset = byte_offset * 8 + bit_index_msb
+                yield {
+                    "global_bit_offset": global_bit_offset,
+                    "global_bit_offset_hex": f"0x{global_bit_offset:08x}",
+                    "byte_offset_dec": byte_offset,
+                    "byte_offset_hex": byte_row["offset_hex"],
+                    "byte_hex": byte_row["byte_hex"],
+                    "bit_index_msb": bit_index_msb,
+                    "bit_position_lsb": 7 - bit_index_msb,
+                    "bit_value": int(bit_value),
+                    "field": byte_row["field"],
+                    "byte_index_in_field": byte_row["byte_index_in_field"],
+                    "field_length": byte_row["field_length"],
+                    "endian": byte_row["endian"],
+                    "field_value": byte_row["value"],
+                    "explanation": byte_row["explanation"],
+                }
 
 
 class Reader:
@@ -349,6 +387,134 @@ def disassemble_script(script: bytes, absolute_start: int, script_name: str) -> 
             break
     return " ".join(tokens), rows
 
+
+def _is_minimally_encoded_der_integer(raw: bytes) -> bool:
+    if not raw or raw[0] & 0x80:
+        return False
+    return not (len(raw) > 1 and raw[0] == 0 and not (raw[1] & 0x80))
+
+
+def sighash_type_name(value: int) -> str:
+    base_name = {1: "SIGHASH_ALL", 2: "SIGHASH_NONE", 3: "SIGHASH_SINGLE"}.get(
+        value & 0x1F, f"UNKNOWN_BASE_0x{value & 0x1F:02x}"
+    )
+    suffix = "|SIGHASH_ANYONECANPAY" if value & 0x80 else ""
+    unknown_flags = value & ~0x9F
+    if unknown_flags:
+        suffix += f"|UNKNOWN_FLAGS_0x{unknown_flags:02x}"
+    return base_name + suffix
+
+
+def parse_der_signature_with_sighash(signature: bytes) -> dict[str, Any]:
+    """Parse a Bitcoin Script ECDSA signature push, including its sighash byte.
+
+    The result records every DER component and reports strict-encoding problems
+    instead of raising, so arbitrary script data cannot abort a block parse.
+    This validates serialization structure; cryptographic validity is established
+    separately by script execution in Bitcoin Core/block confirmation.
+    """
+    result: dict[str, Any] = {
+        "raw_hex": signature.hex(),
+        "total_length": len(signature),
+        "der_hex": signature[:-1].hex() if signature else "",
+        "der_length": max(len(signature) - 1, 0),
+        "sighash_type": signature[-1] if signature else None,
+        "sighash_type_hex": f"{signature[-1]:02x}" if signature else "",
+        "sighash_type_name": sighash_type_name(signature[-1]) if signature else "",
+        "strict_der_valid": False,
+        "errors": [],
+    }
+    errors: list[str] = result["errors"]
+    if len(signature) < 9:
+        errors.append("Signature push is too short for strict DER plus sighash type.")
+        return result
+
+    der = signature[:-1]
+    if der[0] != 0x30:
+        errors.append("DER sequence tag is not 0x30.")
+        return result
+    result["sequence_tag_hex"] = f"{der[0]:02x}"
+    result["sequence_length"] = der[1]
+    if der[1] != len(der) - 2:
+        errors.append("DER sequence length does not match the encoded payload.")
+
+    cursor = 2
+    if cursor + 2 > len(der) or der[cursor] != 0x02:
+        errors.append("R integer tag is missing or is not 0x02.")
+        return result
+    r_tag_offset = cursor
+    r_length = der[cursor + 1]
+    cursor += 2
+    r_start = cursor
+    r_end = r_start + r_length
+    if r_end > len(der):
+        errors.append("R integer exceeds the DER sequence boundary.")
+        return result
+    r_raw = der[r_start:r_end]
+    cursor = r_end
+
+    if cursor + 2 > len(der) or der[cursor] != 0x02:
+        errors.append("S integer tag is missing or is not 0x02.")
+        return result
+    s_tag_offset = cursor
+    s_length = der[cursor + 1]
+    cursor += 2
+    s_start = cursor
+    s_end = s_start + s_length
+    if s_end > len(der):
+        errors.append("S integer exceeds the DER sequence boundary.")
+        return result
+    s_raw = der[s_start:s_end]
+    cursor = s_end
+
+    result.update({
+        "r_tag_offset": r_tag_offset,
+        "r_length": r_length,
+        "r_data_offset": r_start,
+        "r_hex": r_raw.hex(),
+        "r_integer": int.from_bytes(r_raw, "big"),
+        "r_minimally_encoded_positive": _is_minimally_encoded_der_integer(r_raw),
+        "s_tag_offset": s_tag_offset,
+        "s_length": s_length,
+        "s_data_offset": s_start,
+        "s_hex": s_raw.hex(),
+        "s_integer": int.from_bytes(s_raw, "big"),
+        "s_minimally_encoded_positive": _is_minimally_encoded_der_integer(s_raw),
+        "s_is_low": int.from_bytes(s_raw, "big") <= SECP256K1_ORDER // 2,
+    })
+    if not result["r_minimally_encoded_positive"]:
+        errors.append("R is not a minimally encoded positive DER integer.")
+    if not result["s_minimally_encoded_positive"]:
+        errors.append("S is not a minimally encoded positive DER integer.")
+    if cursor != len(der):
+        errors.append("Trailing bytes remain inside the DER sequence.")
+    result["strict_der_valid"] = not errors
+    return result
+
+
+def analyze_p2pkh_script_sig(script_rows: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Recognize the standard ``<DER+sighash> <public key>`` scriptSig shape."""
+    if len(script_rows) != 2 or any(row["pushed_data_length"] == "" for row in script_rows):
+        return None
+    signature = bytes.fromhex(str(script_rows[0]["pushed_data_hex"]))
+    public_key = bytes.fromhex(str(script_rows[1]["pushed_data_hex"]))
+    if not signature.startswith(b"\x30") or len(public_key) not in (33, 65):
+        return None
+    compressed = len(public_key) == 33 and public_key[0] in (0x02, 0x03)
+    uncompressed = len(public_key) == 65 and public_key[0] == 0x04
+    return {
+        "recognized_as_p2pkh_script_sig": True,
+        "signature_push_opcode_hex": script_rows[0]["opcode_hex"],
+        "signature_push_length": len(signature),
+        "der_signature": parse_der_signature_with_sighash(signature),
+        "public_key_push_opcode_hex": script_rows[1]["opcode_hex"],
+        "public_key_length": len(public_key),
+        "public_key_hex": public_key.hex(),
+        "public_key_format": "compressed" if compressed else "uncompressed" if uncompressed else "invalid",
+        "public_key_prefix_hex": f"{public_key[0]:02x}" if public_key else "",
+    }
+
+
 def classify_script(script: bytes, network: str = "testnet4") -> dict[str, Any]:
     test_network = network.lower() != "mainnet"
     p2pkh_version = b"\x6f" if test_network else b"\x00"
@@ -416,6 +582,7 @@ def parse_transaction(reader: Reader, tx_index: int | None = None, network: str 
         script_absolute_start = reader.pos
         script_sig = reader.read(script_length, f"{input_prefix}.script_sig", description="Unlocking script (scriptSig).")
         script_asm, script_rows = disassemble_script(script_sig, script_absolute_start, f"{input_prefix}.script_sig")
+        script_sig_analysis = analyze_p2pkh_script_sig(script_rows)
         if reader.recorder is not None:
             reader.recorder.add_script_ops(script_rows)
         sequence, _ = reader.read_uint_le(4, f"{input_prefix}.sequence", "Sequence number.")
@@ -430,6 +597,7 @@ def parse_transaction(reader: Reader, tx_index: int | None = None, network: str 
             "script_sig_length": script_length,
             "script_sig_hex": script_sig.hex(),
             "script_sig_asm": script_asm,
+            "script_sig_analysis": script_sig_analysis,
             "sequence": sequence,
             "witness": [],
         })

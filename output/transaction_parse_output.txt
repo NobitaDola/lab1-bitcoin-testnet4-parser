@@ -8,10 +8,14 @@ SegWit                  : False
 Inputs                  : 1
 Outputs                 : 2
 Size / vsize / weight   : 225 / 225 / 900
+Mapped bits             : 1800 / 1800
 [PASS] Parsed all transaction bytes
 [PASS] Computed TXID matches expected TXID
 [PASS] Decoded size matches raw length
 [PASS] TXID/WTXID relationship is correct
+[PASS] Every transaction bit is mapped exactly once
+P2PKH DER signatures    : 1
+[PASS] Recognized DER signatures and public keys are structurally valid
 Input total             : 289116 sat
 Output total            : 288116 sat
 Calculated fee          : 1000 sat
